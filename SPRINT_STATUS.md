@@ -13,7 +13,7 @@ Live: https://vi-thavath.github.io/sombot/ · writer: /write.html · repo: githu
 
 ## Sprint 1 — COMPLETE
 Goal: write a letter, lock it with her question, send a link; she opens an occasion envelope.
-Shipped (commits afb21ae → a46c043):
+Shipped (commits afb21ae → 42b49b5):
 - AES-256-GCM in the browser, key = PBKDF2-SHA256(600k) over the normalised answer.
 - 7 occasions (anniversary, Christmas, Valentine's, Women's Day, birthday, New Year,
   celebration): flat colour field, tone-on-tone envelope, accent seal with line icon,
@@ -26,6 +26,10 @@ Shipped (commits afb21ae → a46c043):
 - One-tap sending: fine-grained GitHub key saved per device publishes the letter via the
   API; manual download/upload remains the fallback.
 - Deploy: GitHub Actions → Pages, plain-git checkout (SHA-256), ?v=<commit> stamping.
+- Late changes (2026-12-07): opening plays even with "reduce motion" on (the user's device has it);
+  wedding anniversary is pink (white petals + gold, strawberries in wallpaper); birthday is dark red
+  #8e1222 with big sunflowers + strawberries (her favourites) and a sunflower seal.
+- Her favourites to remember for new themes: red, sunflowers, strawberries.
 
 Tests: node unit (4) + tests/ac_01..ac_12 (Playwright on installed Edge). All exit 0
 except ac_08 (needs tests/live.json — a real letter's link, answer, expected line).
