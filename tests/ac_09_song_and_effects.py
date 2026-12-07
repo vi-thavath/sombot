@@ -83,7 +83,12 @@ with served_site(letters) as base, browser() as b:
     errors = watch_errors(page)
     page.goto(base + "?l=boxtest12")
     page.wait_for_selector("#unlock:not([hidden])")
+    # The opening still plays: the flap keeps its real transition, and the card grows into the letter.
+    flap = page.evaluate("getComputedStyle(document.querySelector('.env-flap')).transitionDuration")
+    assert flap.startswith("0.75s"), f"reduced motion: flap transition is {flap!r}, the opening would jump"
     unlock(page, "tune")
+    page.wait_for_selector(".ghost", state="attached", timeout=20000)
+    assert page.is_hidden("#letter"), "reduced motion: letter shown before the card grew into it"
     page.wait_for_selector("#letter:not([hidden])", timeout=20000)
     page.wait_for_timeout(800)
     k1, s1 = page.evaluate(PAINTED)

@@ -215,8 +215,7 @@ export function startParticles(canvas, kindName, colors) {
   raf = requestAnimationFrame(frame);
 
   return {
-    burst(x, y) {
-      if (reduced) return;
+    burst(x, y) { // part of the opening, so it plays even with reduce motion on
       spray(x, y);
       cancelAnimationFrame(raf);
       last = performance.now();

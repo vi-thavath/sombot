@@ -223,6 +223,10 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
   .letter { padding: 52px 56px 56px; }
 }
 
+/* Reduce motion calms everything except the opening itself: the seal, the flap and the card
+   growing into the letter are the moment the letter is opened (about 2 s, nothing loops). */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  :not(.envelope, .envelope *, .letter > *),
+  :not(.envelope *)::before,
+  :not(.envelope *)::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }

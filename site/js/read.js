@@ -102,8 +102,8 @@ function setMusic(on) {
   showPlaying(on);
 }
 
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion ? 0 : ms));
+// The opening plays in full even with "reduce motion" on: it is the moment the letter opens.
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The card that rose out of the envelope grows into the letter: one continuous motion.
 // A plain white "ghost" travels from the card's box to the letter's box while the envelope
@@ -122,7 +122,7 @@ async function morphIntoLetter(letter) {
   document.body.append(ghost);
   const box = (r, radius) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: radius });
   await ghost.animate([box(from, "12px"), box(to, "24px")], {
-    duration: reducedMotion ? 1 : 750,
+    duration: 750,
     easing: "cubic-bezier(.65, 0, .25, 1)",
     fill: "forwards",
   }).finished;
