@@ -39,6 +39,8 @@ with served_site(letters) as base, browser() as b:
         assert part in src, f"song iframe src lacks {part!r}: {src!r}"
     label = page.text_content("#music-name")
     assert label == "Our song", f"music bar says {label!r} for a letter with a song"
+    box = page.locator("#song-frame").bounding_box()
+    assert round(box["width"]) == 200 and round(box["height"]) == 200, f"player is {box['width']}x{box['height']}, expected YouTube's 200x200 minimum"
     page.locator('#music[aria-pressed="true"]').wait_for(timeout=10000)  # player reported "playing"
     page.click("#music")
     page.locator('#music[aria-pressed="false"]').wait_for(timeout=10000)  # paused through the player

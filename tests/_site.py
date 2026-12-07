@@ -58,13 +58,17 @@ class _Quiet(SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def served_site(letters=None):
+def served_site(letters=None, stamp=None):
     """Copy site/ to a temp dir, add {id: sealed} letters, serve it. Yields the base URL."""
     tmp = Path(tempfile.mkdtemp(prefix="sombot-"))
     try:
         www = tmp / "site"
         shutil.copytree(SITE, www)
         (www / "letters").mkdir(exist_ok=True)
+        if stamp:
+            sys.path.insert(0, str(ROOT / "scripts"))
+            import stamp_version
+            assert stamp_version.stamp(www, stamp) > 0, "stamp_version matched nothing"
         for lid, sealed in (letters or {}).items():
             (www / "letters" / f"{lid}.json").write_text(json.dumps(sealed), encoding="utf-8")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=str(www)))
