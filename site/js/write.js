@@ -163,7 +163,8 @@ function download() {
 }
 
 function preview() {
-  const win = window.open("./?preview=1", "_blank");
+  // A fresh address each time, so the browser never shows a saved copy of an older page.
+  const win = window.open(`./?preview=1&t=${Date.now()}`, "_blank");
   if (!win) {
     $("preview").textContent = "Allow pop-ups, then try again";
     return;
