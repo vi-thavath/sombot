@@ -4,6 +4,7 @@ import { sealLetter, normaliseAnswer } from "./crypto.js";
 import { THEME_IDS, loadTheme, applyTheme, iconSvg } from "./themes.js";
 import { startParticles } from "./particles.js";
 import { youtubeId, newLetterId } from "./util.js";
+import { loadSettings, saveSettings, forgetSettings, guessRepo, checkSettings, publishLetter, waitUntilLive } from "./publish.js";
 
 const $ = (id) => document.getElementById(id);
 const MAX_PHOTOS = 6;
@@ -158,9 +159,67 @@ async function onSeal(e) {
 
   $("link").value = letterLink(letterId);
   $("file-name").textContent = `${letterId}.json`;
+  $("done-title").textContent = "Sealed.";
   $("compose").hidden = true;
   $("done").hidden = false;
   scrollTo(0, 0);
+  publishFlow();
+}
+
+// ---------- One-tap sending ----------
+// With a saved key, the sealed letter goes straight into the repo, then the page watches
+// the site until her link works. Without one (or if GitHub says no), the manual steps show.
+async function publishFlow() {
+  const settings = loadSettings();
+  const status = $("publish-status");
+  const showManual = (on) => { $("manual-title").hidden = $("manual-steps").hidden = !on; };
+  const show = (text, cls = "") => { status.textContent = text; status.className = `publish-status ${cls}`.trim(); };
+  showManual(!settings.token);
+  status.hidden = !settings.token;
+  if (!settings.token) return;
+
+  const id = letterId;
+  show("Publishing…");
+  try {
+    await publishLetter(settings, id, sealed);
+  } catch (err) {
+    show(err.message, "bad");
+    showManual(true);
+    return;
+  }
+  unsaved = false;
+  $("done-title").textContent = "Sealed and sent.";
+  show("Published. Her link works in about a minute.");
+  const site = new URL($("link").value);
+  if (site.origin !== location.origin) return; // another site can't be checked from here
+  const live = await waitUntilLive(new URL(`letters/${id}.json`, site).href);
+  if (letterId !== id) return; // already writing the next one
+  show(live ? "Live now. Send her the link." : "GitHub is still updating. The link will work shortly.", live ? "ok" : "");
+}
+
+function showSendingState() {
+  const s = loadSettings();
+  $("sending-state").textContent = s.token ? "· on" : "";
+  $("gh-token").value = "";
+  $("gh-token").placeholder = s.token ? "Saved on this device" : "github_pat_…";
+  $("gh-repo").value = s.repo || guessRepo();
+  $("gh-forget").hidden = !s.token;
+}
+
+async function saveKey() {
+  const token = $("gh-token").value.trim() || loadSettings().token;
+  const repo = $("gh-repo").value.trim();
+  $("gh-note").textContent = "Checking the key with GitHub…";
+  try {
+    await checkSettings({ token, repo });
+  } catch (err) {
+    $("gh-note").textContent = err.message;
+    return;
+  }
+  $("gh-note").textContent = saveSettings({ token, repo })
+    ? `Saved. Sealing now publishes the letter to ${repo}.`
+    : "This browser won't keep the key (a private window?). Use a normal window.";
+  showSendingState();
 }
 
 function download() {
@@ -194,6 +253,7 @@ function writeAnother() {
   drawThumbs();
   sealed = letterId = null;
   $("site").value = defaultSite();
+  showSendingState();
   $("done").hidden = true;
   $("compose").hidden = false;
   pickTheme(current.id);
@@ -216,6 +276,13 @@ async function main() {
     try { await navigator.clipboard.writeText($("link").value); } catch { $("link").select(); }
     $("copy").textContent = "Copied";
     setTimeout(() => ($("copy").textContent = "Copy"), 1600);
+  });
+  showSendingState();
+  $("gh-save").addEventListener("click", saveKey);
+  $("gh-forget").addEventListener("click", () => {
+    forgetSettings();
+    $("gh-note").textContent = "Key removed from this device.";
+    showSendingState();
   });
   $("download").addEventListener("click", download);
   $("preview").addEventListener("click", preview);

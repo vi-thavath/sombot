@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
   <title>Write a letter</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='19' rx='4' fill='%23123f30'/%3E%3Cpath d='M3 8l13 10L29 8' fill='none' stroke='%23ffffff' stroke-opacity='.35' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='5' fill='%23e2493b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,6 +76,26 @@
         <p class="hint">Capitals and spaces don't matter. The locked letter is public, so pick something a stranger couldn't guess or look up. A longer answer is safer.</p>
       </fieldset>
 
+      <details id="sending" class="advanced">
+        <summary>One-tap sending <span id="sending-state"></span></summary>
+        <p class="hint">Paste a GitHub key once, and sealing also publishes the letter: no download, no upload. The key is saved only on this device and is only ever sent to GitHub.</p>
+        <ol class="steps">
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
+          <li><b>Repository access:</b> Only select repositories → your <code>sombot</code> repo.</li>
+          <li><b>Permissions → Repository → Contents:</b> Read and write. Nothing else.</li>
+          <li><b>Generate token</b>, copy it, and paste it below.</li>
+        </ol>
+        <label for="gh-token">GitHub key</label>
+        <input id="gh-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+        <label for="gh-repo">Repository</label>
+        <input id="gh-repo" type="text" autocomplete="off" spellcheck="false" placeholder="yourname/sombot">
+        <div class="actions">
+          <button id="gh-save" class="btn quiet" type="button">Save key on this device</button>
+          <button id="gh-forget" class="btn quiet" type="button">Forget key</button>
+        </div>
+        <p id="gh-note" class="hint" role="status"></p>
+      </details>
+
       <details class="advanced">
         <summary>Site address</summary>
         <label for="site">Where the site lives</label>
@@ -88,7 +108,8 @@
     </form>
 
     <section id="done" class="done" hidden>
-      <h2>Sealed.</h2>
+      <h2 id="done-title">Sealed.</h2>
+      <p id="publish-status" class="publish-status" role="status" hidden></p>
       <p>Her link:</p>
       <div class="link-row">
         <input id="link" type="text" readonly>
@@ -98,8 +119,8 @@
         <button id="download" class="btn" type="button">Download letter file</button>
         <button id="preview" class="btn quiet" type="button">Preview as she'll see it</button>
       </div>
-      <h3>To send it</h3>
-      <ol>
+      <h3 id="manual-title">To send it</h3>
+      <ol id="manual-steps">
         <li>On GitHub, open your repo's <code>site/letters</code> folder, choose <b>Add file → Upload files</b>, and upload <code id="file-name"></code>.</li>
         <li>Wait about a minute for the site to update.</li>
         <li>Send her the link and tell her the question is hers to answer.</li>

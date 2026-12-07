@@ -15,6 +15,15 @@ Occasions: wedding anniversary · Christmas · Valentine's Day · Women's Day ·
    and upload it. The site updates in about a minute.
 5. Send her the link shown on the page.
 
+## One-tap sending (no download/upload)
+
+Set up once: create a fine-grained GitHub token at
+https://github.com/settings/personal-access-tokens/new with **Only select repositories → this repo**
+and **Contents: Read and write**, then paste it under **One-tap sending** on the writing page and
+tap **Save key on this device**. From then on, **Seal the letter** also publishes it; the page says
+**Live now** when her link works (about a minute). The key stays on that device; **Forget key**
+removes it, and you can revoke it on GitHub any time.
+
 ## Remove a letter
 
 On GitHub, open `site/letters/<id>.json` → **Delete file** → commit. Her link stops working

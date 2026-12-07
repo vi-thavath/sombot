@@ -78,6 +78,13 @@ textarea.paper::placeholder { color: var(--ink-muted); }
 
 .advanced { margin: 0 0 14px; padding: 0 4px; }
 .advanced summary { cursor: pointer; color: var(--soft); padding: 8px 0; }
+.advanced summary span { color: var(--accent); margin-left: 6px; }
+.advanced > label { margin-top: 14px; }
+.advanced a { color: var(--accent); }
+.steps { margin: 10px 0 0; padding-left: 20px; color: var(--soft); font-size: 14px; line-height: 1.55; }
+.publish-status { margin: 4px 0 18px; padding: 12px 14px; border-radius: 12px; background: var(--glass); font-weight: 500; }
+.publish-status.ok { box-shadow: inset 0 0 0 1px var(--accent); }
+.publish-status.bad { color: #ffc9c2; }
 .seal-btn { width: 100%; }
 
 .done { padding: 26px 20px; border-radius: 20px; background: var(--glass); }
