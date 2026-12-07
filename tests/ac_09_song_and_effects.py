@@ -39,8 +39,9 @@ with served_site(letters) as base, browser() as b:
         assert part in src, f"song iframe src lacks {part!r}: {src!r}"
     label = page.text_content("#music-name")
     assert label == "Our song", f"music bar says {label!r} for a letter with a song"
-    box = page.locator("#song-frame").bounding_box()
-    assert round(box["width"]) == 200 and round(box["height"]) == 200, f"player is {box['width']}x{box['height']}, expected YouTube's 200x200 minimum"
+    # Layout size, not on-screen size: the letter zooms in as it opens, which scales the box briefly.
+    size = page.evaluate("[document.getElementById('song-frame').offsetWidth, document.getElementById('song-frame').offsetHeight]")
+    assert size == [200, 200], f"player is {size[0]}x{size[1]}, expected YouTube's 200x200 minimum"
     page.locator('#music[aria-pressed="true"]').wait_for(timeout=10000)  # player reported "playing"
     page.click("#music")
     page.locator('#music[aria-pressed="false"]').wait_for(timeout=10000)  # paused through the player
@@ -56,6 +57,10 @@ with served_site(letters) as base, browser() as b:
     page.goto(base + "?l=boxtest12")
     page.wait_for_selector("#unlock:not([hidden])")
     unlock(page, "tune")
+    # The opening plays in order: seal swells, cracks, flap opens, envelope drops away, then the letter.
+    for step in ("is-breaking", "is-broken", "is-open", "is-leaving"):
+        page.wait_for_selector(f"#envelope.{step}", state="attached", timeout=20000)
+        assert page.is_hidden("#letter"), f"letter shown before the opening reached {step}"
     page.wait_for_selector("#letter:not([hidden])", timeout=20000)
     label = page.text_content("#music-name")
     assert label == "Jingle Bells, music box", f"music bar says {label!r} for a Christmas letter"

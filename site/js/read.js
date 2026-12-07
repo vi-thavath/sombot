@@ -106,29 +106,32 @@ function openEnvelope(letter) {
   setState("opening");
   $("countdown").hidden = true;
   const env = $("envelope");
-  env.classList.add("is-broken");
+  // 1 the seal swells and a ring ripples out; 2 it cracks, sparks fly; 3 the flap flips open and
+  // the letter slides up; 4 the envelope drops away and the letter comes forward.
+  env.classList.add("is-breaking");
+  setTimeout(() => {
+    env.classList.add("is-broken");
+    const s = $("unlock-btn").getBoundingClientRect();
+    sky.burst(s.left + s.width / 2, s.top + s.height / 2);
+  }, 260);
+  setTimeout(() => env.classList.add("is-open"), 620);
+  setTimeout(() => env.classList.add("is-leaving"), 1750);
   // A YouTube song replaces the music box. It autoplays as the letter opens (her tap on
   // "Break the seal" counts); where the browser refuses, the music bar's play starts it.
   songId = (letter.song && youtubeId(`https://youtu.be/${letter.song}`)) || null;
   if (songId) $("music-name").textContent = "Our song";
   else setMusic(true);
   setTimeout(() => {
-    env.classList.add("is-open");
-    const r = env.getBoundingClientRect();
-    sky.burst(r.left + r.width / 2, r.top + r.height * 0.3);
-  }, 450);
-  setTimeout(() => {
     renderLetter(letter);
     setState("reading");
     $("letter").hidden = false;
     $("music-bar").hidden = false;
     scrollTo(0, 0);
-    // The occasion's effect moves in front of the letter: a flurry as it opens, then a light drift.
-    $("sky").classList.add("front");
+    // A flurry as the letter opens, then a steady drift; shadowed so white snow shows on the white card.
     sky.setFront(true);
     sky.setDensity(0.85);
     sky.rush(4.5);
-  }, 2000);
+  }, 2250);
 }
 
 function startCountdown(letter, opensAt) {
@@ -191,6 +194,7 @@ async function begin(id) {
   theme = await loadTheme(id);
   applyTheme(theme);
   sky = startParticles($("sky"), theme.particles, theme.particleColors);
+  $("sky").classList.add("front"); // in front of the envelope too: it covers most of the screen
   $("music-name").textContent = `${theme.song}, music box`;
 }
 

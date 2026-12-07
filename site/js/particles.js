@@ -1,4 +1,5 @@
-// Ambient particles behind the envelope: snow, hearts, sparkles, petals or confetti.
+// Each occasion's falling (or rising, or bursting) effect: snowflakes, petals and hearts,
+// mimosa, confetti, fireworks. It sits behind the envelope, then in front of the letter.
 // Speeds are in px per second so the motion is the same at 60 Hz and 120 Hz.
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -24,12 +25,54 @@ function star(c, s) {
   c.fill();
 }
 
+// A six-armed snowflake, stroked, with a pair of twigs on each arm.
+function snowflake(c, s, color) {
+  c.strokeStyle = color;
+  c.lineWidth = Math.max(1, s * 0.16);
+  c.lineCap = "round";
+  c.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3, ca = Math.cos(a), sa = Math.sin(a);
+    c.moveTo(0, 0);
+    c.lineTo(ca * s, sa * s);
+    const bx = ca * s * 0.55, by = sa * s * 0.55, tw = s * 0.32;
+    for (const side of [-1, 1]) {
+      const b = a + side * 0.75;
+      c.moveTo(bx, by);
+      c.lineTo(bx + Math.cos(b) * tw, by + Math.sin(b) * tw);
+    }
+  }
+  c.stroke();
+}
+
+// amount scales how many of each kind fill the screen.
 const KINDS = {
   snow: {
-    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -10 : rand(0, h), vy: rand(22, 55), size: rand(2, 4.6), alpha: rand(0.6, 1) }),
-    draw(c, p) { c.beginPath(); c.arc(0, 0, p.size, 0, Math.PI * 2); c.fill(); },
+    amount: 2.8,
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -12 : rand(0, h), vy: rand(24, 60), size: rand(2.4, 9), alpha: rand(0.65, 1), spin: rand(-0.6, 0.6) }),
+    draw(c, p) {
+      if (p.size > 4.4) return snowflake(c, p.size, p.color); // the bigger ones are real flakes
+      c.beginPath(); c.arc(0, 0, p.size * 0.6, 0, Math.PI * 2); c.fill();
+    },
+  },
+  // Wedding anniversary: rose petals fluttering down, with small gold hearts and sparkles.
+  wedding: {
+    amount: 1.4,
+    spawn: (w, h, top) => {
+      const shape = pick(["petal", "petal", "petal", "heart", "spark"]);
+      return { x: rand(0, w), y: top ? -12 : rand(0, h), vy: rand(20, 46), shape,
+        size: shape === "petal" ? rand(4, 7.5) : shape === "heart" ? rand(6, 10) : rand(2.5, 5), alpha: rand(0.6, 1),
+        ...(shape === "heart" ? { rot: rand(-0.3, 0.3), spin: 0 } : {}) };
+    },
+    draw(c, p, t) {
+      if (p.shape === "heart") return heart(c, p.size);
+      if (p.shape === "spark") { c.globalAlpha *= 0.55 + 0.45 * Math.sin(t * 2.4 + p.phase); return star(c, p.size); }
+      c.scale(Math.cos(t * 2 + p.phase), 1); // a petal turning as it falls
+      c.beginPath(); c.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2); c.fill();
+    },
   },
   hearts: {
+    amount: 1.3,
     spawn: (w, h, top) => ({ x: rand(0, w), y: top ? h + 20 : rand(0, h), vy: -rand(18, 45), size: rand(7, 15), alpha: rand(0.3, 0.75), rot: rand(-0.3, 0.3), spin: 0 }),
     draw(c, p) { heart(c, p.size); },
   },
@@ -38,6 +81,7 @@ const KINDS = {
     draw(c, p, t) { c.globalAlpha *= 0.55 + 0.45 * Math.sin(t * 2.2 + p.phase); star(c, p.size); },
   },
   petals: {
+    amount: 1.4,
     spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -10 : rand(0, h), vy: rand(22, 48), size: rand(2.5, 5.5), alpha: rand(0.6, 0.95), round: Math.random() < 0.65 }),
     draw(c, p) {
       c.beginPath();
@@ -46,16 +90,21 @@ const KINDS = {
       c.fill();
     },
   },
-  // New Year: a few faint twinkles, plus a firework popping every couple of seconds.
+  // New Year: mostly fireworks, one popping every half second or so (a show while the letter opens),
+  // over a few faint twinkles.
   fireworks: {
+    amount: 0.6,
     show: true,
-    gravity: 70,
-    burstCount: 30,
-    burstSpeed: [60, 170],
+    showEvery: [0.35, 0.8],
+    gravity: 55,
+    burstCount: 56,
+    burstSpeed: [70, 230],
+    burstSize: [1.6, 3],
     spawn: (w, h, top) => ({ x: rand(0, w), y: top ? h + 10 : rand(0, h), vy: -rand(2, 6), size: rand(0.8, 1.8), alpha: rand(0.3, 0.7) }),
     draw(c, p, t) { c.globalAlpha *= 0.6 + 0.4 * Math.sin(t * 3 + p.phase); c.beginPath(); c.arc(0, 0, p.size, 0, Math.PI * 2); c.fill(); },
   },
   confetti: {
+    amount: 1.3,
     spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -10 : rand(0, h), vy: rand(40, 90), size: rand(4, 8), alpha: rand(0.75, 1) }),
     draw(c, p, t) { c.scale(1, Math.cos(t * 3 + p.phase)); c.fillRect(-p.size / 2, -p.size, p.size, p.size * 2); },
   },
@@ -72,7 +121,8 @@ export function startParticles(canvas, kindName, colors) {
   // a rush fills the screen for a few seconds as the letter opens.
   let base = 0, density = 1, rushUntil = 0, front = false;
   const rushing = () => performance.now() < rushUntil;
-  const want = () => (rushing() ? Math.max(120, base * 4) : Math.round(base * density * (reduced ? 0.6 : 1)));
+  const amount = kind.amount ?? 1;
+  const want = () => (rushing() ? Math.max(120, base * 4) * amount : Math.round(base * amount * density * (reduced ? 0.6 : 1)));
   // With "reduce motion" on, the effect still drifts, just slowly; flurry, bursts and fireworks are skipped.
   const speed = reduced ? 0.45 : 1;
 
@@ -133,7 +183,8 @@ export function startParticles(canvas, kindName, colors) {
       if (p.fade <= 0) flakes.splice(i, 1);
     }
     if (kind.show && !reduced && (nextShow -= dt) <= 0) {
-      nextShow = rushing() ? rand(0.25, 0.6) : rand(1.4, 2.6);
+      const [lo, hi] = kind.showEvery || [1.4, 2.6];
+      nextShow = rushing() ? rand(0.12, 0.3) : rand(lo, hi);
       spray(rand(w * 0.15, w * 0.85), rand(h * 0.08, h * 0.45));
     }
     bursts = bursts.filter((p) => (p.life -= dt) > 0);
@@ -153,7 +204,8 @@ export function startParticles(canvas, kindName, colors) {
     const lift = kind.show ? 0 : 160;
     for (let i = 0, n = kind.burstCount || 46; i < n; i++) {
       const a = rand(0, Math.PI * 2), v = rand(lo, hi);
-      bursts.push(Object.assign(make(false), { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - lift, life: rand(1, 1.8) }));
+      const extra = kind.burstSize ? { size: rand(...kind.burstSize) } : {};
+      bursts.push(Object.assign(make(false), { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - lift, life: rand(1.1, 2) }, extra));
     }
   }
 

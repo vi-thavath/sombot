@@ -88,7 +88,7 @@ main { position: relative; z-index: 1; }
   left: 0; right: 0; top: 0; height: var(--tip);
   z-index: 4;
   transform-origin: top center;
-  transition: transform .6s ease-in, z-index 0s .3s;
+  transition: transform .75s cubic-bezier(.3, 1.45, .55, 1), z-index 0s .25s; /* flips, overshoots, settles */
 }
 .env-flap::before {
   content: "";
@@ -99,7 +99,7 @@ main { position: relative; z-index: 1; }
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 .envelope.is-open .env-flap { transform: rotateX(180deg); z-index: 1; }
-.envelope.is-open .card-mini { transform: translateY(-62%) rotate(-1.5deg); }
+.envelope.is-open .card-mini { transform: translateY(-70%) rotate(-1.5deg); }
 
 /* The seal: a flat disc in two halves, so it can split. */
 .seal {
@@ -129,8 +129,28 @@ button.seal:disabled { cursor: progress; }
 .seal-half.l { clip-path: polygon(0 0, 54% 0, 46% 30%, 56% 52%, 46% 74%, 52% 100%, 0 100%); }
 .seal-half.r { clip-path: polygon(54% 0, 100% 0, 100% 100%, 52% 100%, 46% 74%, 56% 52%, 46% 30%); }
 .seal-icon svg { display: block; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.envelope.is-broken .seal-half.l { transform: translate(-26px, 60px) rotate(-22deg); opacity: 0; }
-.envelope.is-broken .seal-half.r { transform: translate(26px, 66px) rotate(18deg); opacity: 0; }
+/* Opening, step 1 (is-breaking): the seal swells and a ring of light ripples out. */
+.seal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.envelope.is-breaking .seal::before { animation: shock .8s ease-out; }
+.envelope.is-breaking .seal-half { transform: scale(1.14); transition: transform .22s cubic-bezier(.3, 1.6, .6, 1); }
+@keyframes shock {
+  0% { transform: scale(1); opacity: .9; }
+  100% { transform: scale(3.4); opacity: 0; border-width: 1px; }
+}
+/* Step 2 (is-broken): the halves jump, then tumble away. */
+.envelope.is-broken .seal-half { transition: transform .95s cubic-bezier(.45, -.45, .7, 1), opacity .95s ease-in; }
+.envelope.is-broken .seal-half.l { transform: translate(-70px, 170px) rotate(-75deg); opacity: 0; }
+.envelope.is-broken .seal-half.r { transform: translate(64px, 185px) rotate(62deg); opacity: 0; }
+/* Step 4 (is-leaving): the envelope drops away. */
+.envelope.is-leaving { transform: translateY(90px) scale(.92); opacity: 0; transition: transform .55s cubic-bezier(.5, 0, .75, 0), opacity .5s ease-in; }
 .envelope.shake { animation: shake .45s; }
 @keyframes shake {
   20%, 60% { transform: translateX(-9px); }

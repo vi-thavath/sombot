@@ -54,8 +54,8 @@ body[data-state="opening"] .headline { opacity: 0; transition: opacity .3s; poin
 .message a { color: var(--accent); }
 
 body[data-state="reading"] main { padding: 24px 12px 112px; }
-.letter:not([hidden]) { animation: rise .8s cubic-bezier(.2, .8, .2, 1); }
-@keyframes rise { from { opacity: 0; transform: translateY(36px); } }
+.letter:not([hidden]) { animation: rise .9s cubic-bezier(.2, .8, .2, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(48px) scale(.94); filter: blur(6px); } }
 
 .music-bar {
   position: fixed;
@@ -88,7 +88,7 @@ body[data-state="reading"] main { padding: 24px 12px 112px; }
 }
 .music-btn[aria-pressed="true"] .i-play, .music-btn[aria-pressed="false"] .i-pause { display: none; }
 
-/* While she reads, the effect drifts over the letter (below the music bar). */
+/* The effect is in front of the envelope and the letter (below the music bar). */
 #sky.front { z-index: 4; }
 
 #lightbox { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 92svh; }
