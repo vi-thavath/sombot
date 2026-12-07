@@ -134,6 +134,7 @@ function openEnvelope(letter) {
 function startCountdown(letter, opensAt) {
   setState("waiting");
   $("unlock").hidden = true;
+  $("unlock-btn").disabled = true; // the seal stays shut until the countdown ends
   $("countdown").hidden = false;
   $("cd-date").textContent = new Date(opensAt).toLocaleString(undefined, { dateStyle: "full", timeStyle: "short" });
   const tick = () => {
@@ -154,17 +155,24 @@ function startCountdown(letter, opensAt) {
 
 async function onUnlock(e, sealed) {
   e.preventDefault();
-  const btn = $("unlock-btn");
+  const btn = $("unlock-btn"); // the wax seal
+  const env = $("envelope");
+  const hint = $("unlock-hint");
   const answer = $("answer").value;
-  if (!answer.trim()) return;
+  if (!answer.trim()) {
+    $("answer").focus();
+    return;
+  }
+  const hintText = hint.textContent;
   btn.disabled = true;
-  btn.textContent = "Unlocking…";
+  env.classList.add("checking");
+  hint.textContent = "Checking…";
   $("unlock-error").textContent = "";
   const letter = await openLetter(sealed, answer);
   btn.disabled = false;
-  btn.textContent = "Break the seal";
+  env.classList.remove("checking");
+  hint.textContent = hintText;
   if (!letter) {
-    const env = $("envelope");
     env.classList.remove("shake");
     void env.offsetWidth; // restart the animation on every wrong try
     env.classList.add("shake");

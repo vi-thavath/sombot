@@ -8,6 +8,7 @@ export default {
   icon: "M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z",
   song: "Ode to Joy",
   particles: "confetti",
+  motifs: ["sparkle", "balloon", "star", "hat"], // background wallpaper objects (js/motifs.js)
   particleColors: ["#3dd6b0", "#ffffff", "#a8a8b0"],
   melody: {
     bpm: 120,

@@ -6,6 +6,7 @@ export default {
   icon: "M5 21c1.2-5 4-8.6 8.4-10.6M15 3v2.6M15 12.4V15M9.6 8.4h2.6M17.8 8.4h2.6M11.2 4.6l1.8 1.8M17 10.4l1.8 1.8M17 6.4l1.8-1.8",
   song: "Auld Lang Syne",
   particles: "fireworks",
+  motifs: ["firework", "flute", "clock", "star"], // background wallpaper objects (js/motifs.js)
   particleColors: ["#e4e8f0", "#f5c242", "#8fb3ff"],
   melody: {
     bpm: 92,

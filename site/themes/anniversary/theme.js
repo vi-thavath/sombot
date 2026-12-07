@@ -10,6 +10,7 @@ export default {
   icon: "M3 13a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M11 13a5 5 0 1 0 10 0a5 5 0 1 0 -10 0",
   song: "Canon in D",
   particles: "sparkles",
+  motifs: ["rings", "heart", "cake", "flute"], // background wallpaper objects (js/motifs.js)
   particleColors: ["#d9a441", "#f3d99b", "#ffffff"],
   melody: {
     bpm: 66,

@@ -3,6 +3,8 @@
 
 export const THEME_IDS = ["anniversary", "christmas", "valentine", "womens-day", "birthday", "new-year", "celebration"];
 
+import { motifTile } from "./motifs.js";
+
 const base = new URL("../themes/", import.meta.url);
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -49,4 +51,6 @@ export function applyTheme(theme) {
   const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="-9 -9 42 42">` +
     `<path d="${theme.icon}" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg>`;
   root.style.setProperty("--liner-tile", `url("data:image/svg+xml,${encodeURIComponent(tile)}")`);
+  // The background: a faint gift-wrap scatter of the occasion's objects.
+  root.style.setProperty("--motif-tile", motifTile(theme.motifs || ["sparkle"]));
 }

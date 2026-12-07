@@ -8,6 +8,7 @@ export default {
   icon: "M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2",
   song: "Jingle Bells",
   particles: "snow",
+  motifs: ["tree", "gift", "star", "ornament", "snowflake"], // background wallpaper objects (js/motifs.js)
   particleColors: ["#ffffff", "#dfeee6"],
   melody: {
     bpm: 150,

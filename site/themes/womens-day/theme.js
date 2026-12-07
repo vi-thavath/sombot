@@ -6,6 +6,7 @@ export default {
   icon: "M10 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M16 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M4 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M6.5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M13.5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
   song: "Spring",
   particles: "petals",
+  motifs: ["mimosa", "tulip", "leaf"], // background wallpaper objects (js/motifs.js)
   particleColors: ["#f5c242", "#ffe08a", "#c3b2e3"],
   melody: {
     bpm: 112,

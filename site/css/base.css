@@ -25,7 +25,7 @@ body {
   min-height: 100svh;
   font-family: var(--font);
   color: #fff;
-  background: var(--field);
+  background: var(--motif-tile, none) 0 0 / 300px 300px repeat, var(--field);
   transition: background-color .5s;
   overflow-x: hidden;
 }
@@ -40,11 +40,16 @@ main { position: relative; z-index: 1; }
 
 /* ---------- Envelope: inside, card, pocket, flap, seal ---------- */
 .envelope {
+  --tip: 58%;    /* how far down the flap reaches; the seal sits on its tip */
+  --crease: 48%; /* where the bottom fold's crease peaks */
   position: relative;
   width: min(100%, 380px);
   aspect-ratio: 342 / 226;
   perspective: 1200px;
 }
+/* The reading page's envelope is a tall card envelope: the question is written on its pocket. */
+.envelope.tall { --tip: 40%; --crease: 88%; aspect-ratio: 342 / 470; }
+.envelope.tall .card-mini { height: 60%; }
 .env-inside, .env-pocket, .env-flap, .card-mini { position: absolute; }
 .env-inside {
   inset: 2px;
@@ -69,7 +74,7 @@ main { position: relative; z-index: 1; }
   z-index: 3;
   border-radius: 16px;
   background: var(--env-pocket);
-  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, 50% calc(var(--tip) - 3%), 100% 0, 100% 100%, 0 100%);
 }
 .env-pocket::after { /* the bottom fold's crease */
   content: "";
@@ -77,10 +82,10 @@ main { position: relative; z-index: 1; }
   inset: 0;
   background: linear-gradient(to top right, transparent calc(50% - 1px), rgba(255, 255, 255, .07) 50%, transparent calc(50% + 1px)) left / 50% 100% no-repeat,
               linear-gradient(to top left, transparent calc(50% - 1px), rgba(255, 255, 255, .07) 50%, transparent calc(50% + 1px)) right / 50% 100% no-repeat;
-  clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+  clip-path: polygon(0 100%, 50% var(--crease), 100% 100%);
 }
 .env-flap {
-  left: 0; right: 0; top: 0; height: 58%;
+  left: 0; right: 0; top: 0; height: var(--tip);
   z-index: 4;
   transform-origin: top center;
   transition: transform .6s ease-in, z-index 0s .3s;
@@ -99,12 +104,18 @@ main { position: relative; z-index: 1; }
 /* The seal: a flat disc in two halves, so it can split. */
 .seal {
   position: absolute;
-  left: 50%; top: 58%;
+  left: 50%; top: var(--tip);
   width: 64px; height: 64px;
   margin: -32px 0 0 -32px;
+  padding: 0;
   z-index: 5;
+  border: 0;
+  border-radius: 50%;
+  background: none;
   filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .35));
 }
+button.seal { cursor: pointer; }
+button.seal:disabled { cursor: progress; }
 .seal-half {
   position: absolute;
   inset: 0;

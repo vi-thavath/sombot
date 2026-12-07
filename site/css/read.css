@@ -13,17 +13,38 @@ body[data-state="loading"] .stage { opacity: 0; }
 body[data-state="reading"] .stage { display: none; }
 body[data-state="message"] .envelope, body[data-state="message"] .headline { display: none; }
 
-.stage .envelope { margin: 44px auto 0; }
-.unlock, .countdown { margin-top: auto; padding-top: 40px; }
-.unlock label { font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; margin-bottom: 14px; }
-.unlock .btn { width: 100%; margin-top: 12px; }
-.unlock .error:empty { min-height: 0; margin: 0; }
+.stage .envelope { margin: 32px auto 0; }
+
+/* Written on the envelope's pocket, below the seal. */
+.env-panel {
+  position: absolute;
+  z-index: 6;
+  left: 22px; right: 22px;
+  top: calc(var(--tip) + 52px);
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.unlock label { font-size: 21px; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; text-align: center; margin-bottom: 12px; }
+.unlock input { text-align: center; background: rgba(0, 0, 0, .16); }
+.unlock .error { text-align: center; min-height: 0; }
+.unlock .error:empty { display: none; }
 .unlock .hint { text-align: center; }
+
+/* Once she has typed something, the seal glows: tap me. (box-shadow, so the button itself never moves) */
+.envelope:has(#answer:not(:placeholder-shown)) button.seal { animation: glow 1.6s ease-in-out infinite; }
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+  50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+.envelope.checking button.seal { animation: none; opacity: .75; }
 body[data-state="opening"] .unlock,
 body[data-state="opening"] .eyebrow,
 body[data-state="opening"] .headline { opacity: 0; transition: opacity .3s; pointer-events: none; }
 
 .countdown { text-align: center; }
+.countdown .cd-clock { margin-top: 10px; }
 .cd-title { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
 .cd-when { margin: 6px 0 0; color: var(--soft); }
 .cd-clock { margin: 14px 0 0; font-size: clamp(32px, 10vw, 44px); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }

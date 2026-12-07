@@ -40,6 +40,10 @@ with served_site(letters) as base, browser() as b:
         assert t == "celebration" or accent != FALLBACK_ACCENT, f"{t}: --accent is the fallback {accent!r}, theme.css not applied"
         icon = page.get_attribute(".seal .seal-icon svg path", "d")
         assert icon and len(icon) > 10, f"{t}: seal icon path is {icon!r}"
+        wallpaper = page.evaluate("document.documentElement.style.getPropertyValue('--motif-tile')")
+        assert wallpaper.startswith('url("data:image/svg+xml') and wallpaper.count("%3Cpath") >= 7, f"{t}: background objects not built: {wallpaper[:60]!r}"
+        bg = page.evaluate("getComputedStyle(document.body).backgroundImage")
+        assert bg.startswith('url("data:image/svg+xml'), f"{t}: body background has no objects: {bg[:60]!r}"
         liner = page.evaluate("document.documentElement.style.getPropertyValue('--liner-tile')")
         assert liner.startswith('url("data:image/svg+xml'), f"{t}: envelope liner not built: {liner[:60]!r}"
         time.sleep(0.3)
