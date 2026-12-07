@@ -4,12 +4,13 @@ import { openLetter } from "./crypto.js";
 import { loadTheme, applyTheme } from "./themes.js";
 import { createMusicBox } from "./music.js";
 import { startParticles } from "./particles.js";
-import { youtubeId, embedUrl, isSafeImage, isLetterId } from "./util.js";
+import { youtubeId, embedUrl, YT_ORIGIN, isSafeImage, isLetterId } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const music = createMusicBox();
 let theme, sky;
+let songId = null; // set when the letter carries a YouTube song: the music bar then drives that player
 
 const setState = (s) => (document.body.dataset.state = s);
 
@@ -78,13 +79,27 @@ function renderLetter(letter) {
 
   const song = letter.song && youtubeId(`https://youtu.be/${letter.song}`);
   $("song").hidden = !song;
-  if (song) $("song-frame").src = embedUrl(song);
+  if (song) {
+    const frame = $("song-frame");
+    // Ask the player to report its state, so the music bar shows play/pause truthfully.
+    frame.addEventListener("load", () => frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "sombot" }), YT_ORIGIN), { once: true });
+    frame.src = embedUrl(song, location.origin);
+  }
+}
+
+function showPlaying(on) {
+  $("music").setAttribute("aria-pressed", String(on));
+  $("music").setAttribute("aria-label", on ? "Pause music" : "Play music");
 }
 
 function setMusic(on) {
-  on ? music.play(theme.melody) : music.stop();
-  $("music").setAttribute("aria-pressed", String(on));
-  $("music").setAttribute("aria-label", on ? "Pause music" : "Play music");
+  if (songId) {
+    const cmd = JSON.stringify({ event: "command", func: on ? "playVideo" : "pauseVideo", args: [] });
+    $("song-frame").contentWindow?.postMessage(cmd, YT_ORIGIN);
+  } else {
+    on ? music.play(theme.melody) : music.stop();
+  }
+  showPlaying(on);
 }
 
 function openEnvelope(letter) {
@@ -92,8 +107,11 @@ function openEnvelope(letter) {
   $("countdown").hidden = true;
   const env = $("envelope");
   env.classList.add("is-broken");
-  // A YouTube song replaces the music box; she starts it herself.
-  setMusic(!letter.song);
+  // A YouTube song replaces the music box. It autoplays as the letter opens (her tap on
+  // "Break the seal" counts); where the browser refuses, the music bar's play starts it.
+  songId = (letter.song && youtubeId(`https://youtu.be/${letter.song}`)) || null;
+  if (songId) $("music-name").textContent = "Our song";
+  else setMusic(true);
   setTimeout(() => {
     env.classList.add("is-open");
     const r = env.getBoundingClientRect();
@@ -105,6 +123,11 @@ function openEnvelope(letter) {
     $("letter").hidden = false;
     $("music-bar").hidden = false;
     scrollTo(0, 0);
+    // The occasion's effect moves in front of the letter: a flurry as it opens, then a light drift.
+    $("sky").classList.add("front");
+    sky.setFront(true);
+    sky.setDensity(0.5);
+    sky.rush(4.5);
   }, 2000);
 }
 
@@ -164,7 +187,15 @@ async function begin(id) {
 }
 
 async function main() {
-  $("music").addEventListener("click", () => setMusic(!music.playing));
+  $("music").addEventListener("click", () => setMusic($("music").getAttribute("aria-pressed") !== "true"));
+  // The YouTube player reports its state: 1 playing, 3 buffering, anything else stopped.
+  addEventListener("message", (e) => {
+    if (e.origin !== YT_ORIGIN || !songId) return;
+    let data;
+    try { data = JSON.parse(e.data); } catch { return; }
+    const state = data?.info?.playerState;
+    if (typeof state === "number") showPlaying(state === 1 || state === 3);
+  });
   $("lightbox").addEventListener("click", () => $("lightbox").close());
 
   let sealed;

@@ -68,10 +68,16 @@ export function startParticles(canvas, kindName, colors) {
   let w = 0, h = 0, raf = 0, last = performance.now();
   let flakes = [];
   let bursts = [];
+  // base: the ambient count for this screen size. density scales it (lower while she reads);
+  // a rush fills the screen for a few seconds as the letter opens.
+  let base = 0, density = 1, rushUntil = 0, front = false;
+  const rushing = () => performance.now() < rushUntil;
+  const want = () => (rushing() ? Math.max(70, base * 4) : Math.round(base * density));
 
   // A kind's spawn() may override the defaults (hearts stay upright).
   const make = (top) => Object.assign({
     color: pick(colors), phase: rand(0, Math.PI * 2), sway: rand(8, 26), rot: rand(0, Math.PI * 2), spin: rand(-1.5, 1.5),
+    born: performance.now() / 1000,
   }, kind.spawn(w, h, top));
 
   function resize() {
@@ -81,16 +87,21 @@ export function startParticles(canvas, kindName, colors) {
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const target = Math.min(60, Math.round((w * h) / 16000)); // quiet: atmosphere, not confetti cannon
-    flakes = Array.from({ length: reduced ? Math.round(target / 3) : target }, () => make(false));
+    base = Math.min(60, Math.round((w * h) / 16000)); // quiet: atmosphere, not confetti cannon
+    flakes = Array.from({ length: reduced ? Math.round(base / 3) : want() }, () => make(false));
   }
 
   function drawOne(p, t, x, y) {
     c.save();
     c.translate(x, y);
     c.rotate(p.rot);
-    c.globalAlpha = p.alpha * 0.8;
+    c.globalAlpha = p.alpha * 0.8 * Math.min(1, (t - p.born) / 0.6); // fade in, never pop
     c.fillStyle = p.color;
+    if (front) { // over the white letter, a faint shadow keeps white snow and confetti visible
+      c.shadowColor = "rgba(0, 0, 0, 0.22)";
+      c.shadowBlur = 3;
+      c.shadowOffsetY = 1;
+    }
     kind.draw(c, p, t);
     c.restore();
   }
@@ -100,15 +111,20 @@ export function startParticles(canvas, kindName, colors) {
     last = now;
     const t = now / 1000;
     c.clearRect(0, 0, w, h);
-    for (let i = 0; i < flakes.length; i++) {
+    for (let i = flakes.length - 1; i >= 0; i--) {
       const p = flakes[i];
       p.y += p.vy * dt;
       p.rot += p.spin * dt;
-      if (p.y > h + 20 || p.y < -30) flakes[i] = make(true);
-      drawOne(p, t, p.x + Math.sin(t * 0.8 + p.phase) * p.sway, p.y);
+      if (p.y > h + 20 || p.y < -30) {
+        if (flakes.length > want()) { flakes.splice(i, 1); continue; } // thinning out after a rush
+        flakes[i] = make(true);
+      }
+      const q = flakes[i];
+      drawOne(q, t, q.x + Math.sin(t * 0.8 + q.phase) * q.sway, q.y);
     }
+    if (!reduced && flakes.length < want()) flakes.push(make(true)); // trickle in from the edge
     if (kind.show && !reduced && (nextShow -= dt) <= 0) {
-      nextShow = rand(1.4, 2.6);
+      nextShow = rushing() ? rand(0.25, 0.6) : rand(1.4, 2.6);
       spray(rand(w * 0.15, w * 0.85), rand(h * 0.08, h * 0.45));
     }
     bursts = bursts.filter((p) => (p.life -= dt) > 0);
@@ -145,6 +161,16 @@ export function startParticles(canvas, kindName, colors) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
     },
+    // The opening moment: a flurry (or a fireworks show) for `seconds`, then back to ambient.
+    rush(seconds) {
+      if (reduced) return;
+      rushUntil = performance.now() + seconds * 1000;
+      nextShow = 0;
+      const extra = want() - flakes.length;
+      for (let i = 0; i < extra * 0.7; i++) flakes.push(make(false)); // most appear at once, the rest drift in
+    },
+    setDensity(f) { density = f; },
+    setFront(on) { front = on; },
     stop() { cancelAnimationFrame(raf); removeEventListener("resize", resize); },
   };
 }

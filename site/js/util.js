@@ -16,7 +16,11 @@ export function youtubeId(link) {
   }
 }
 
-export const embedUrl = (id) => `https://www.youtube-nocookie.com/embed/${id}?rel=0`;
+export const YT_ORIGIN = "https://www.youtube-nocookie.com";
+
+// enablejsapi lets the page's music bar play and pause it; autoplay starts it as the seal breaks.
+export const embedUrl = (id, origin) =>
+  `${YT_ORIGIN}/embed/${id}?rel=0&playsinline=1&autoplay=1&enablejsapi=1&origin=${encodeURIComponent(origin)}`;
 
 // Photos travel inside the letter as data URLs; anything else is dropped, never rendered.
 export const isSafeImage = (s) =>

@@ -4,7 +4,10 @@ serve a throw-away copy of site/ on a free port, and launch a browser.
 Nothing here writes into the repo: letters go into a temp copy of site/.
 """
 
+import base64
 import functools
+import struct
+import zlib
 import json
 import shutil
 import subprocess
@@ -21,6 +24,17 @@ THEMES = ["anniversary", "christmas", "valentine", "womens-day", "birthday", "ne
 
 # A valid 1x1 PNG, small enough to inline.
 TINY_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+
+
+
+def png_data_url(w, h, rgb=(200, 80, 60)):
+    """A real w x h PNG as a data URL, so tests can check a photo keeps its shape."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    rows = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+    png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+    return "data:image/png;base64," + base64.b64encode(png).decode()
 
 
 def node(payload):
