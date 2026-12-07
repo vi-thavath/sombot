@@ -7,7 +7,7 @@ export default {
   song: "Auld Lang Syne",
   particles: "fireworks",
   motifs: ["firework", "flute", "clock", "star"], // background wallpaper objects (js/motifs.js)
-  particleColors: ["#e4e8f0", "#f5c242", "#8fb3ff"],
+  particleColors: ["#ffd76a", "#e4e8f0", "#ffffff", "#f5c242"], // gold and silver
   melody: {
     bpm: 92,
     transpose: 12,

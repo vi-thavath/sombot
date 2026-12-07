@@ -9,7 +9,7 @@ export default {
   song: "Ode to Joy",
   particles: "confetti",
   motifs: ["sparkle", "balloon", "star", "hat"], // background wallpaper objects (js/motifs.js)
-  particleColors: ["#3dd6b0", "#ffffff", "#a8a8b0"],
+  particleColors: ["#ffd23f", "#ff5fa2", "#ffffff", "#ff9a3c", "#7fd8ff"], // festive multicolour
   melody: {
     bpm: 120,
     transpose: 12,

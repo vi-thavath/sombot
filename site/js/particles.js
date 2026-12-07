@@ -87,20 +87,20 @@ function strawberry(c, s) {
 // amount scales how many of each kind fill the screen.
 const KINDS = {
   snow: {
-    amount: 2.8,
-    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -12 : rand(0, h), vy: rand(24, 60), size: rand(2.4, 9), alpha: rand(0.65, 1), spin: rand(-0.6, 0.6) }),
+    amount: 2.2,
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -16 : rand(0, h), vy: rand(24, 60), size: rand(3, 13), alpha: rand(0.7, 1), spin: rand(-0.6, 0.6) }),
     draw(c, p) {
-      if (p.size > 4.4) return snowflake(c, p.size, p.color); // the bigger ones are real flakes
+      if (p.size > 5) return snowflake(c, p.size, p.color); // the bigger ones are real flakes
       c.beginPath(); c.arc(0, 0, p.size * 0.6, 0, Math.PI * 2); c.fill();
     },
   },
   // Wedding anniversary: rose petals fluttering down, with small gold hearts and sparkles.
   wedding: {
-    amount: 1.4,
+    amount: 1.1,
     spawn: (w, h, top) => {
       const shape = pick(["petal", "petal", "petal", "heart", "spark"]);
-      return { x: rand(0, w), y: top ? -12 : rand(0, h), vy: rand(20, 46), shape,
-        size: shape === "petal" ? rand(4, 7.5) : shape === "heart" ? rand(6, 10) : rand(2.5, 5), alpha: rand(0.6, 1),
+      return { x: rand(0, w), y: top ? -18 : rand(0, h), vy: rand(20, 46), shape,
+        size: shape === "petal" ? rand(7, 12) : shape === "heart" ? rand(10, 16) : rand(4, 8), alpha: rand(0.7, 1),
         ...(shape === "heart" ? { rot: rand(-0.3, 0.3), spin: 0 } : {}) };
     },
     draw(c, p, t) {
@@ -127,8 +127,8 @@ const KINDS = {
     },
   },
   hearts: {
-    amount: 1.3,
-    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? h + 20 : rand(0, h), vy: -rand(18, 45), size: rand(7, 15), alpha: rand(0.3, 0.75), rot: rand(-0.3, 0.3), spin: 0 }),
+    amount: 1,
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? h + 26 : rand(0, h), vy: -rand(18, 45), size: rand(12, 24), alpha: rand(0.45, 0.9), rot: rand(-0.3, 0.3), spin: 0 }),
     draw(c, p) { heart(c, p.size); },
   },
   sparkles: {
@@ -136,8 +136,8 @@ const KINDS = {
     draw(c, p, t) { c.globalAlpha *= 0.55 + 0.45 * Math.sin(t * 2.2 + p.phase); star(c, p.size); },
   },
   petals: {
-    amount: 1.4,
-    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -10 : rand(0, h), vy: rand(22, 48), size: rand(2.5, 5.5), alpha: rand(0.6, 0.95), round: Math.random() < 0.65 }),
+    amount: 1.1,
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -14 : rand(0, h), vy: rand(22, 48), size: rand(4.5, 9), alpha: rand(0.7, 1), round: Math.random() < 0.65 }),
     draw(c, p) {
       c.beginPath();
       if (p.round) c.arc(0, 0, p.size, 0, Math.PI * 2); // mimosa puff
@@ -145,23 +145,36 @@ const KINDS = {
       c.fill();
     },
   },
-  // New Year: mostly fireworks, one popping every half second or so (a show while the letter opens),
-  // over a few faint twinkles.
+  // New Year: gold and silver stars and confetti falling, and a firework bursting every half
+  // second or so (a show while the letter opens).
   fireworks: {
-    amount: 0.6,
+    amount: 1,
     show: true,
     showEvery: [0.35, 0.8],
     gravity: 55,
-    burstCount: 56,
-    burstSpeed: [70, 230],
-    burstSize: [1.6, 3],
-    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? h + 10 : rand(0, h), vy: -rand(2, 6), size: rand(0.8, 1.8), alpha: rand(0.3, 0.7) }),
-    draw(c, p, t) { c.globalAlpha *= 0.6 + 0.4 * Math.sin(t * 3 + p.phase); c.beginPath(); c.arc(0, 0, p.size, 0, Math.PI * 2); c.fill(); },
+    burstCount: 72,
+    burstSpeed: [90, 290],
+    burstSize: [2.4, 4],
+    burstShape: "spark",
+    spawn: (w, h, top) => {
+      const shape = pick(["star", "star", "confetti"]);
+      return { x: rand(0, w), y: top ? -16 : rand(0, h), vy: rand(26, 56), shape, alpha: rand(0.75, 1),
+        size: shape === "star" ? rand(6, 11) : rand(6, 10) };
+    },
+    draw(c, p, t) {
+      if (p.shape === "spark") { c.beginPath(); c.arc(0, 0, p.size, 0, Math.PI * 2); return c.fill(); }
+      if (p.shape === "star") { c.globalAlpha *= 0.65 + 0.35 * Math.sin(t * 3 + p.phase); return star(c, p.size); }
+      c.scale(1, Math.cos(t * 3 + p.phase)); c.fillRect(-p.size / 2, -p.size, p.size, p.size * 2);
+    },
   },
+  // Celebration: big multicolour confetti with gold stars.
   confetti: {
-    amount: 1.3,
-    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -10 : rand(0, h), vy: rand(40, 90), size: rand(4, 8), alpha: rand(0.75, 1) }),
-    draw(c, p, t) { c.scale(1, Math.cos(t * 3 + p.phase)); c.fillRect(-p.size / 2, -p.size, p.size, p.size * 2); },
+    amount: 1.5,
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -18 : rand(0, h), vy: rand(40, 90), size: rand(7, 13), alpha: rand(0.8, 1), star: Math.random() < 0.2 }),
+    draw(c, p, t) {
+      if (p.star) { c.fillStyle = "#ffd23f"; return star(c, p.size * 0.8); }
+      c.scale(1, Math.cos(t * 3 + p.phase)); c.fillRect(-p.size / 2, -p.size, p.size, p.size * 2);
+    },
   },
 };
 
@@ -259,7 +272,7 @@ export function startParticles(canvas, kindName, colors) {
     const lift = kind.show ? 0 : 160;
     for (let i = 0, n = kind.burstCount || 46; i < n; i++) {
       const a = rand(0, Math.PI * 2), v = rand(lo, hi);
-      const extra = kind.burstSize ? { size: rand(...kind.burstSize) } : {};
+      const extra = kind.burstSize ? { size: rand(...kind.burstSize), shape: kind.burstShape } : {};
       bursts.push(Object.assign(make(false), { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - lift, life: rand(1.1, 2) }, extra));
     }
   }
