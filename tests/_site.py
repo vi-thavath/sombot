@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
-THEMES = ["anniversary", "christmas", "valentine", "womens-day", "birthday", "celebration"]
+THEMES = ["anniversary", "christmas", "valentine", "womens-day", "birthday", "new-year", "celebration"]
 
 # A valid 1x1 PNG, small enough to inline.
 TINY_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="

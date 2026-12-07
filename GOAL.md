@@ -16,7 +16,7 @@ date.
 - [x] The answer is forgiving of case and spaces: "Phnom Penh" opens a letter whose answer was "phnompenh"; Khmer answers round-trip too.
 - [x] A wrong answer fails to decrypt and the page shows no part of the letter.
 - [x] No letter file in `site/letters/` contains any plaintext of its letter (checked by searching the file for words from the letter).
-- [x] Each of the 6 occasions has a theme folder with an envelope style and a music track, and the letter page renders it with no console errors.
+- [x] Each of the 7 occasions has a theme folder with an envelope style and a music track, and the letter page renders it with no console errors.
 - [x] The letter page works at 375px wide with no horizontal scroll.
 - [x] Before the "don't open until" date the page shows a countdown instead of the letter.
 - [ ] The site is live at a public github.io URL and a sample letter opens there.

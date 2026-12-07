@@ -6,10 +6,10 @@
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Write a letter</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='19' rx='3' fill='%23efe4cc'/%3E%3Cpath d='M2 9l14 10L30 9' fill='none' stroke='%23b8892e' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='4' fill='%23b3122e'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='19' rx='4' fill='%23123f30'/%3E%3Cpath d='M3 8l13 10L29 8' fill='none' stroke='%23ffffff' stroke-opacity='.35' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='5' fill='%23e2493b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Noto+Serif+Khmer:wght@400;600&family=Young+Serif&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;600&display=swap">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/write.css">
 </head>
@@ -17,8 +17,9 @@
   <canvas id="sky" aria-hidden="true"></canvas>
   <main class="desk">
     <header>
-      <h1>Write a letter</h1>
-      <p class="hint">Only the person who knows the answer to your question can open it. Everything is locked here in your browser before it goes anywhere.</p>
+      <p class="eyebrow">Sombot</p>
+      <h1 class="headline">Write a letter only she can open.</h1>
+      <p class="hint">It's locked here in your browser before it goes anywhere.</p>
     </header>
 
     <form id="compose" novalidate>
@@ -26,11 +27,11 @@
         <legend>Occasion</legend>
         <div id="occasions" class="occasions"></div>
         <div class="envelope small" aria-hidden="true">
-          <div class="env-back"></div>
-          <div class="paper-mini"></div>
-          <div class="env-front"></div>
+          <div class="env-inside"></div>
+          <div class="card-mini"></div>
+          <div class="env-pocket"></div>
           <div class="env-flap"></div>
-          <div class="seal"><span class="seal-half l"><i class="glyph"></i></span><span class="seal-half r"><i class="glyph"></i></span></div>
+          <div class="seal"><span class="seal-half l"><span class="seal-icon"></span></span><span class="seal-half r"><span class="seal-icon"></span></span></div>
         </div>
       </fieldset>
 
@@ -39,23 +40,23 @@
         <label for="to">To</label>
         <input id="to" type="text" placeholder="My love" maxlength="80">
         <label for="text">Letter</label>
-        <textarea id="text" rows="10" placeholder="Write it the way you'd say it." required></textarea>
+        <textarea id="text" class="paper" rows="10" placeholder="Write it the way you'd say it." required></textarea>
         <label for="from">From</label>
         <input id="from" type="text" placeholder="Your name" maxlength="80">
       </fieldset>
 
       <fieldset>
         <legend>Extras</legend>
-        <span class="label">Photos <small>(up to 6)</small></span>
+        <span class="label">Photos <small>up to 6</small></span>
         <div id="thumbs" class="thumbs"></div>
         <label class="btn quiet file-btn" for="photo-input">Add photos</label>
         <input id="photo-input" type="file" accept="image/*" multiple class="visually-hidden">
 
-        <label for="song">Song <small>(YouTube link, optional)</small></label>
+        <label for="song">Song <small>YouTube link, optional</small></label>
         <input id="song" type="url" inputmode="url" placeholder="https://youtu.be/…">
         <p class="hint">Plays in YouTube's own player inside the letter. Without one, the envelope plays its music box.</p>
 
-        <label for="open-at">Don't open until <small>(optional)</small></label>
+        <label for="open-at">Don't open until <small>optional</small></label>
         <input id="open-at" type="datetime-local">
         <p class="hint">She can answer the question, then sees a countdown until this time. It's a gentle lock: it keeps the surprise, but someone determined with browser tools could get around it.</p>
       </fieldset>

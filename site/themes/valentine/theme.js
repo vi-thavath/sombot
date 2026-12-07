@@ -5,9 +5,10 @@ export default {
   id: "valentine",
   label: "Valentine's Day",
   eyebrow: "For my Valentine",
-  glyph: "♥︎",
+  icon: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
+  song: "Für Elise",
   particles: "hearts",
-  particleColors: ["#ff8fa3", "#e04a64", "#ffc2cc", "#ffffff"],
+  particleColors: ["#ff7a8f", "#ffb3c0", "#ffffff"],
   melody: {
     bpm: 120,
     notes: [

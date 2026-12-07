@@ -1,7 +1,7 @@
 // The writing page: compose, lock in the browser, hand back a file and a link.
 
 import { sealLetter, normaliseAnswer } from "./crypto.js";
-import { THEME_IDS, loadTheme, applyTheme } from "./themes.js";
+import { THEME_IDS, loadTheme, applyTheme, iconSvg } from "./themes.js";
 import { startParticles } from "./particles.js";
 import { youtubeId, newLetterId } from "./util.js";
 
@@ -36,8 +36,7 @@ function buildPicker() {
     b.setAttribute("role", "radio");
     const dot = document.createElement("span");
     dot.className = "dot";
-    dot.style.background = "radial-gradient(circle at 34% 30%, var(--wax-hi), var(--wax) 48%, var(--wax-lo))";
-    dot.textContent = t.glyph;
+    dot.append(iconSvg(t.icon));
     b.append(dot, t.label);
     b.addEventListener("click", () => pickTheme(id));
     box.append(b);

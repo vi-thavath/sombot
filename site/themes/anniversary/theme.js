@@ -7,9 +7,10 @@ export default {
   id: "anniversary",
   label: "Wedding anniversary",
   eyebrow: "For our anniversary",
-  glyph: "∞",
+  icon: "M3 13a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M11 13a5 5 0 1 0 10 0a5 5 0 1 0 -10 0",
+  song: "Canon in D",
   particles: "sparkles",
-  particleColors: ["#e6c372", "#f6e7b8", "#d4a64a", "#ffffff"],
+  particleColors: ["#d9a441", "#f3d99b", "#ffffff"],
   melody: {
     bpm: 66,
     notes: [...line, ...arp(62), ...arp(57), ...minor(59), ...minor(54), ...arp(55), ...arp(62), ...arp(55), ...arp(57)],

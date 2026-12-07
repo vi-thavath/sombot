@@ -49,12 +49,14 @@ async function getSealed() {
 }
 
 function renderLetter(letter) {
+  const date = letter.writtenAt
+    ? new Date(letter.writtenAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })
+    : "";
+  $("meta").textContent = [theme.label, date].filter(Boolean).join(" · ");
   $("dear").textContent = letter.to ? `Dear ${letter.to},` : "Hello, you,";
   $("body").textContent = letter.text || "";
-  $("sign").textContent = letter.from ? `— ${letter.from}` : "";
-  if (letter.writtenAt) {
-    $("written").textContent = new Date(letter.writtenAt).toLocaleDateString(undefined, { dateStyle: "long" });
-  }
+  $("sign").textContent = letter.from || "";
+  $("signoff").hidden = !letter.from;
 
   const photos = (letter.photos || []).filter(isSafeImage);
   const box = $("photos");
@@ -82,6 +84,7 @@ function renderLetter(letter) {
 function setMusic(on) {
   on ? music.play(theme.melody) : music.stop();
   $("music").setAttribute("aria-pressed", String(on));
+  $("music").setAttribute("aria-label", on ? "Pause music" : "Play music");
 }
 
 function openEnvelope(letter) {
@@ -100,7 +103,7 @@ function openEnvelope(letter) {
     renderLetter(letter);
     setState("reading");
     $("letter").hidden = false;
-    $("music").hidden = false;
+    $("music-bar").hidden = false;
     scrollTo(0, 0);
   }, 2000);
 }
@@ -142,7 +145,7 @@ async function onUnlock(e, sealed) {
     env.classList.remove("shake");
     void env.offsetWidth; // restart the animation on every wrong try
     env.classList.add("shake");
-    $("unlock-error").textContent = "That's not it. Try again — capitals and spaces don't matter.";
+    $("unlock-error").textContent = "That's not it. Try again.";
     $("answer").select();
     return;
   }
@@ -153,6 +156,13 @@ async function onUnlock(e, sealed) {
   else openEnvelope(letter);
 }
 
+async function begin(id) {
+  theme = await loadTheme(id);
+  applyTheme(theme);
+  sky = startParticles($("sky"), theme.particles, theme.particleColors);
+  $("music-name").textContent = `${theme.song}, music box`;
+}
+
 async function main() {
   $("music").addEventListener("click", () => setMusic(!music.playing));
   $("lightbox").addEventListener("click", () => $("lightbox").close());
@@ -161,17 +171,12 @@ async function main() {
   try {
     sealed = await getSealed();
   } catch (err) {
-    theme = await loadTheme("celebration");
-    applyTheme(theme);
-    sky = startParticles($("sky"), theme.particles, theme.particleColors);
+    await begin("celebration");
     showMessage(err.message);
     return;
   }
 
-  theme = await loadTheme(sealed?.theme || "celebration");
-  applyTheme(theme);
-  sky = startParticles($("sky"), theme.particles, theme.particleColors);
-
+  await begin(sealed?.theme || "celebration");
   if (!sealed) {
     showMessage("There's no letter at this address.", true);
     return;

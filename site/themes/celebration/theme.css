@@ -1,7 +1,1 @@
-[data-theme="celebration"] {
-  --bg: #1c1b2e; --bg-2: #2f2d4a; --on-bg: #f6f0e2; --on-bg-soft: #b6b0c8;
-  --paper: #fffdf8; --paper-ink: #22212f; --paper-line: rgba(31,122,109,.16);
-  --envelope: #f5f1e8; --envelope-shade: #e4dccb; --envelope-flap: #eee8db;
-  --wax: #1f7a6d; --wax-hi: #4fb3a3; --wax-lo: #0f453d; --accent: #d9b45a;
-  --liner: repeating-linear-gradient(-45deg, #1f7a6d 0 6px, #d9b45a 6px 12px, #f5f1e8 12px 24px);
-}
+[data-theme="celebration"] { --field: #161618; --accent: #3dd6b0; --on-accent: #161618; --soft: #a8a8b0; }

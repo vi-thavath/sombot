@@ -5,9 +5,10 @@ export default {
   id: "celebration",
   label: "Celebration",
   eyebrow: "A letter to celebrate",
-  glyph: "✦",
+  icon: "M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z",
+  song: "Ode to Joy",
   particles: "confetti",
-  particleColors: ["#d9b45a", "#4fb3a3", "#f6f0e2", "#1f7a6d"],
+  particleColors: ["#3dd6b0", "#ffffff", "#a8a8b0"],
   melody: {
     bpm: 120,
     transpose: 12,

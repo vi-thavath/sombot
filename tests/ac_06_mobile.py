@@ -30,6 +30,6 @@ with served_site({"mobile123": sealed}) as base, browser() as b:
     w = page.evaluate(WIDTH)
     assert w <= 375, f"writing page is {w}px wide at 375"
     n = page.locator(".occasion").count()
-    assert n == 6, f"{n} occasions in the picker, expected 6"
+    assert n == 7, f"{n} occasions in the picker, expected 7"
     assert not errors, f"console errors: {errors}"
 sys.exit(0)

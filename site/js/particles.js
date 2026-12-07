@@ -46,6 +46,15 @@ const KINDS = {
       c.fill();
     },
   },
+  // New Year: a few faint twinkles, plus a firework popping every couple of seconds.
+  fireworks: {
+    show: true,
+    gravity: 70,
+    burstCount: 30,
+    burstSpeed: [60, 170],
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? h + 10 : rand(0, h), vy: -rand(2, 6), size: rand(0.8, 1.8), alpha: rand(0.3, 0.7) }),
+    draw(c, p, t) { c.globalAlpha *= 0.6 + 0.4 * Math.sin(t * 3 + p.phase); c.beginPath(); c.arc(0, 0, p.size, 0, Math.PI * 2); c.fill(); },
+  },
   confetti: {
     spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -10 : rand(0, h), vy: rand(40, 90), size: rand(4, 8), alpha: rand(0.75, 1) }),
     draw(c, p, t) { c.scale(1, Math.cos(t * 3 + p.phase)); c.fillRect(-p.size / 2, -p.size, p.size, p.size * 2); },
@@ -72,7 +81,7 @@ export function startParticles(canvas, kindName, colors) {
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const target = Math.min(90, Math.round((w * h) / 11000));
+    const target = Math.min(60, Math.round((w * h) / 16000)); // quiet: atmosphere, not confetti cannon
     flakes = Array.from({ length: reduced ? Math.round(target / 3) : target }, () => make(false));
   }
 
@@ -80,7 +89,7 @@ export function startParticles(canvas, kindName, colors) {
     c.save();
     c.translate(x, y);
     c.rotate(p.rot);
-    c.globalAlpha = p.alpha;
+    c.globalAlpha = p.alpha * 0.8;
     c.fillStyle = p.color;
     kind.draw(c, p, t);
     c.restore();
@@ -98,9 +107,13 @@ export function startParticles(canvas, kindName, colors) {
       if (p.y > h + 20 || p.y < -30) flakes[i] = make(true);
       drawOne(p, t, p.x + Math.sin(t * 0.8 + p.phase) * p.sway, p.y);
     }
+    if (kind.show && !reduced && (nextShow -= dt) <= 0) {
+      nextShow = rand(1.4, 2.6);
+      spray(rand(w * 0.15, w * 0.85), rand(h * 0.08, h * 0.45));
+    }
     bursts = bursts.filter((p) => (p.life -= dt) > 0);
     for (const p of bursts) {
-      p.vy += 260 * dt;
+      p.vy += (kind.gravity ?? 260) * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.rot += p.spin * 4 * dt;
@@ -110,6 +123,16 @@ export function startParticles(canvas, kindName, colors) {
     if (!reduced || bursts.length) raf = requestAnimationFrame(frame);
   }
 
+  function spray(x, y) {
+    const [lo, hi] = kind.burstSpeed || [140, 420];
+    const lift = kind.show ? 0 : 160;
+    for (let i = 0, n = kind.burstCount || 46; i < n; i++) {
+      const a = rand(0, Math.PI * 2), v = rand(lo, hi);
+      bursts.push(Object.assign(make(false), { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - lift, life: rand(1, 1.8) }));
+    }
+  }
+
+  let nextShow = 0.6;
   resize();
   addEventListener("resize", resize);
   raf = requestAnimationFrame(frame);
@@ -117,10 +140,7 @@ export function startParticles(canvas, kindName, colors) {
   return {
     burst(x, y) {
       if (reduced) return;
-      for (let i = 0; i < 46; i++) {
-        const a = rand(0, Math.PI * 2), v = rand(140, 420);
-        bursts.push(Object.assign(make(false), { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 160, life: rand(1, 1.8) }));
-      }
+      spray(x, y);
       cancelAnimationFrame(raf);
       last = performance.now();
       raf = requestAnimationFrame(frame);

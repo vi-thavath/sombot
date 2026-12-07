@@ -5,7 +5,7 @@ Read this file at the start of every session, before anything else.
 ## Goal
 A static website on GitHub Pages where I write an encrypted letter to my wife, pick an
 occasion envelope (wedding anniversary, Christmas, Valentine's, Women's Day, birthday,
-celebration), and send her a link; she answers a question only she knows to open it.
+New Year, celebration), and send her a link; she answers a question only she knows to open it.
 For: me (writer) and my wife (reader, on her phone). Acceptance criteria: `GOAL.md`.
 
 ## Stack
@@ -25,8 +25,8 @@ GitHub Pages serving `site/`. Letters: encrypted JSON in `site/letters/{id}.json
   AES-GCM ciphertext. No plaintext in the repo, URL, logs or analytics — ever.
 - Key = the answer to a per-letter question, normalised (Unicode NFKC, lowercase, all
   whitespace removed) so "Phnom Penh" == "phnompenh". The question itself is stored in clear.
-- Six occasion themes are first-class: each has its own envelope, colours, particles and a
-  public-domain melody played by the Web Audio music box, in `site/themes/{occasion}/`
+- Seven occasion themes are first-class: each has its own colours (field, accent), seal icon,
+  particles and a public-domain melody played by the Web Audio music box, in `site/themes/{occasion}/`
   (`theme.css` + `theme.js`). Adding a theme = one folder + one id in `site/js/themes.js`.
 - Phone-first (design at 375px wide, then scale up). English first; Khmer must render
   correctly (Noto Sans Khmer) but UI copy is English.

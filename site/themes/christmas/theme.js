@@ -5,9 +5,10 @@ export default {
   id: "christmas",
   label: "Christmas",
   eyebrow: "A Christmas letter",
-  glyph: "❄︎",
+  icon: "M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2",
+  song: "Jingle Bells",
   particles: "snow",
-  particleColors: ["#ffffff", "#f4ecdf", "#dfeee6"],
+  particleColors: ["#ffffff", "#dfeee6"],
   melody: {
     bpm: 150,
     transpose: 12,

@@ -3,9 +3,10 @@ export default {
   id: "birthday",
   label: "Birthday",
   eyebrow: "A birthday letter",
-  glyph: "✶",
+  icon: "M4 20h16 M5 20v-7h14v7 M5 16c2 1.5 4 1.5 7 0s5-1.5 7 0 M12 13V9 M12 6.5c.8-.8.8-1.8 0-2.5c-.8.7-.8 1.7 0 2.5",
+  song: "Happy Birthday",
   particles: "confetti",
-  particleColors: ["#e85d3f", "#f6c445", "#3fb3a8", "#fff4e4", "#ff9378"],
+  particleColors: ["#ff7a59", "#f6c445", "#ffffff", "#a3d3d4"],
   melody: {
     bpm: 108,
     notes: [

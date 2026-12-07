@@ -22,3 +22,5 @@ earlier row it supersedes; never edit or delete an old row.
 | 2026-12-07 | Browser checks use Playwright with the installed Edge (`channel="msedge"`) | Claude choice: no browser download needed |
 | 2026-12-07 | Local repo rebuilt with SHA-256 object format to match the GitHub repo (old SHA-1 .git kept as a scratchpad backup) | user choice: "Convert local to SHA-256" |
 | 2026-12-07 | Fixed library pre-push hook (`ai-skills/tools/hooks/git/pre-push`): an all-zero ref id of any length means "new branch"; added a SHA-256 case to `tools/tests/ac_pre_push.py` | user choice: "Fix library hook first" |
+| 2026-12-07 | Redesign: minimal-modern. Flat deep field per occasion, tone-on-tone envelope, one bright accent seal with a line icon, white letter card, Schibsted Grotesk; dropped cream paper, textures, serif fonts (designed in the Claude Design canvas "Sombot stationery redesign") | user: "don't like that cream background, it screams AI", "in the mid of minimal but modern"; approved: "now that is better" |
+| 2026-12-07 | Seventh occasion: New Year (ink-blue field, silver seal, fireworks, Auld Lang Syne) | user: "any thing for New year celebration?" then "build it" |

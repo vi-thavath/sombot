@@ -3,9 +3,10 @@ export default {
   id: "womens-day",
   label: "Women's Day",
   eyebrow: "For Women's Day",
-  glyph: "♀︎",
+  icon: "M10 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M16 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M4 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M6.5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M13.5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  song: "Spring",
   particles: "petals",
-  particleColors: ["#f2c230", "#ffd95a", "#f7e08a", "#c8a6ef"],
+  particleColors: ["#f5c242", "#ffe08a", "#c3b2e3"],
   melody: {
     bpm: 112,
     notes: [

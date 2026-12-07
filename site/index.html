@@ -7,10 +7,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>A letter for you</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='19' rx='3' fill='%23efe4cc'/%3E%3Cpath d='M2 9l14 10L30 9' fill='none' stroke='%23b8892e' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='4' fill='%23b3122e'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='19' rx='4' fill='%23123f30'/%3E%3Cpath d='M3 8l13 10L29 8' fill='none' stroke='%23ffffff' stroke-opacity='.35' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='5' fill='%23e2493b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Noto+Serif+Khmer:wght@400;600&family=Young+Serif&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;600&display=swap">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/read.css">
 </head>
@@ -19,27 +19,29 @@
   <main>
     <section id="stage" class="stage">
       <p id="eyebrow" class="eyebrow">A letter for you</p>
+      <h1 id="headline" class="headline">To the one who knows the answer.</h1>
 
       <div id="envelope" class="envelope">
-        <div class="env-back"></div>
-        <div class="paper-mini" aria-hidden="true"></div>
-        <div class="env-front"></div>
+        <div class="env-inside"></div>
+        <div class="card-mini" aria-hidden="true"></div>
+        <div class="env-pocket"></div>
         <div class="env-flap"></div>
         <div class="seal" aria-hidden="true">
-          <span class="seal-half l"><i class="glyph"></i></span>
-          <span class="seal-half r"><i class="glyph"></i></span>
+          <span class="seal-half l"><span class="seal-icon"></span></span>
+          <span class="seal-half r"><span class="seal-icon"></span></span>
         </div>
       </div>
 
       <form id="unlock" class="unlock" autocomplete="off" hidden>
         <label id="question" for="answer"></label>
-        <input id="answer" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
+        <input id="answer" type="text" placeholder="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
         <button id="unlock-btn" class="btn" type="submit">Break the seal</button>
         <p id="unlock-error" class="error" role="alert"></p>
+        <p class="hint">Capitals and spaces don't matter.</p>
       </form>
 
       <div id="countdown" class="countdown" hidden>
-        <p class="cd-title">Not yet, my love.</p>
+        <p class="cd-title">Not yet.</p>
         <p class="cd-when">This letter opens <span id="cd-date"></span>.</p>
         <p id="cd-clock" class="cd-clock" aria-live="off"></p>
       </div>
@@ -50,21 +52,29 @@
     </section>
 
     <article id="letter" class="letter" hidden>
-      <p id="dear" class="dear"></p>
+      <p id="meta" class="meta"></p>
+      <h2 id="dear" class="dear"></h2>
+      <p id="body" class="body"></p>
+      <div id="photos" class="photos" hidden></div>
       <div id="song" class="song" hidden>
         <p>Our song</p>
         <iframe id="song-frame" title="Our song" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </div>
-      <p id="body" class="body"></p>
-      <div id="photos" class="photos" hidden></div>
-      <p id="sign" class="sign"></p>
-      <p id="written" class="written"></p>
+      <div id="signoff" class="signoff" hidden>
+        <p class="with">With love,</p>
+        <p id="sign" class="from"></p>
+      </div>
     </article>
   </main>
 
-  <button id="music" class="music-toggle" type="button" aria-pressed="false" aria-label="Music" hidden>
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5.2l12-2.4v12.7a3 3 0 1 1-2-2.83V6.04L9 7.64z"/></svg>
-  </button>
+  <div id="music-bar" class="music-bar" hidden>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0M21 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg>
+    <span id="music-name"></span>
+    <button id="music" class="music-btn" type="button" aria-pressed="false" aria-label="Play music">
+      <svg class="i-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+    </button>
+  </div>
   <dialog id="lightbox" aria-label="Photo"><img alt=""></dialog>
 
   <script type="module" src="js/read.js"></script>

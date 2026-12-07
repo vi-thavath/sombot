@@ -1,7 +1,1 @@
-[data-theme="womens-day"] {
-  --bg: #35204f; --bg-2: #5a3a86; --on-bg: #f6efff; --on-bg-soft: #c8b6e2;
-  --paper: #fdfaff; --paper-ink: #2f2240; --paper-line: rgba(107,63,160,.15);
-  --envelope: #ece2f6; --envelope-shade: #dccbee; --envelope-flap: #e5d8f3;
-  --wax: #6b3fa0; --wax-hi: #a07ad1; --wax-lo: #3d1f66; --accent: #f2c230;
-  --liner: radial-gradient(#f2c230 0 3px, transparent 3.5px) 0 0 / 12px 12px, radial-gradient(#f2c230 0 2px, transparent 2.5px) 6px 6px / 12px 12px, #6b3fa0;
-}
+[data-theme="womens-day"] { --field: #3b2266; --accent: #f5c242; --on-accent: #3b2266; --soft: #c3b2e3; }

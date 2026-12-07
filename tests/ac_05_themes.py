@@ -1,18 +1,18 @@
 """
-AC-05: Each of the 6 occasions has a theme folder with an envelope style and a music track,
+AC-05: Each of the 7 occasions has a theme folder with an envelope style and a music track,
 and the letter page renders it with no console errors.
 """
 import sys
 import time
 from _site import SITE, THEMES, seal, served_site, browser, watch_errors, unlock
 
-FALLBACK_WAX = "#1f7a6d"  # base.css default, also celebration's own colour
+FALLBACK_ACCENT = "#3dd6b0"  # base.css default, also celebration's own colour
 
 for t in THEMES:
     for f in ("theme.css", "theme.js"):
         assert (SITE / "themes" / t / f).is_file(), f"missing themes/{t}/{f}"
     css = (SITE / "themes" / t / "theme.css").read_text(encoding="utf-8")
-    for var in ("--envelope:", "--wax:", "--liner:", "--paper:"):
+    for var in ("--field:", "--accent:", "--on-accent:", "--soft:"):
         assert var in css, f"themes/{t}/theme.css lacks {var}"
 
 letter = {"v": 1, "to": "Srey", "from": "Bong", "text": "Theme check.", "photos": [], "song": None,
@@ -36,10 +36,12 @@ with served_site(letters) as base, browser() as b:
         assert got == t, f"{t}: page applied data-theme={got!r}"
         notes = page.evaluate(f"import('./themes/{t}/theme.js').then(m => m.default.melody.notes.length)")
         assert notes >= 8, f"{t}: melody has {notes} notes"
-        wax = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--wax').trim()")
-        assert t == "celebration" or wax != FALLBACK_WAX, f"{t}: --wax is the fallback {wax!r}, theme.css not applied"
-        glyph = page.text_content(".seal .glyph")
-        assert glyph, f"{t}: seal glyph is empty"
+        accent = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")
+        assert t == "celebration" or accent != FALLBACK_ACCENT, f"{t}: --accent is the fallback {accent!r}, theme.css not applied"
+        icon = page.get_attribute(".seal .seal-icon svg path", "d")
+        assert icon and len(icon) > 10, f"{t}: seal icon path is {icon!r}"
+        liner = page.evaluate("document.documentElement.style.getPropertyValue('--liner-tile')")
+        assert liner.startswith('url("data:image/svg+xml'), f"{t}: envelope liner not built: {liner[:60]!r}"
         time.sleep(0.3)
         assert page.evaluate(PAINTED), f"{t}: particle canvas is blank"
         unlock(page, "Answer")
