@@ -61,4 +61,28 @@ with served_site(letters) as base, browser() as b:
     assert pressed == "true", f"music box not playing after opening: aria-pressed={pressed!r}"
     assert page.is_hidden("#song"), "song block shown for a letter without a song"
     assert not errors, f"console errors: {errors}"
+
+    # The song comes last: the message, photos and signature come first.
+    last = page.evaluate("document.getElementById('letter').lastElementChild.id")
+    assert last == "song", f"last block of the letter is #{last}, expected #song"
+
+PAINTED = """() => { const c = document.getElementById('sky'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let k = 0, sum = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) { k++; sum += i; } return [k, sum]; }"""
+
+# "Reduce motion" on: the occasion's effect is still there and still drifts (gently).
+with served_site(letters) as base, browser() as b:
+    ctx = b.new_context(viewport={"width": 375, "height": 740}, reduced_motion="reduce")
+    page = ctx.new_page()
+    errors = watch_errors(page)
+    page.goto(base + "?l=boxtest12")
+    page.wait_for_selector("#unlock:not([hidden])")
+    unlock(page, "tune")
+    page.wait_for_selector("#letter:not([hidden])", timeout=20000)
+    page.wait_for_timeout(800)
+    k1, s1 = page.evaluate(PAINTED)
+    page.wait_for_timeout(700)
+    k2, s2 = page.evaluate(PAINTED)
+    assert k1 > 300, f"reduced motion: only {k1} painted pixels, the effect is practically gone"
+    assert s1 != s2, "reduced motion: the effect is frozen, expected a slow drift"
+    assert not errors, f"console errors: {errors}"
 sys.exit(0)

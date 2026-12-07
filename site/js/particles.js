@@ -26,7 +26,7 @@ function star(c, s) {
 
 const KINDS = {
   snow: {
-    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -10 : rand(0, h), vy: rand(18, 50), size: rand(1.2, 3.4), alpha: rand(0.45, 0.9) }),
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -10 : rand(0, h), vy: rand(22, 55), size: rand(2, 4.6), alpha: rand(0.6, 1) }),
     draw(c, p) { c.beginPath(); c.arc(0, 0, p.size, 0, Math.PI * 2); c.fill(); },
   },
   hearts: {
@@ -72,7 +72,9 @@ export function startParticles(canvas, kindName, colors) {
   // a rush fills the screen for a few seconds as the letter opens.
   let base = 0, density = 1, rushUntil = 0, front = false;
   const rushing = () => performance.now() < rushUntil;
-  const want = () => (rushing() ? Math.max(70, base * 4) : Math.round(base * density));
+  const want = () => (rushing() ? Math.max(70, base * 4) : Math.round(base * density * (reduced ? 0.6 : 1)));
+  // With "reduce motion" on, the effect still drifts, just slowly; flurry, bursts and fireworks are skipped.
+  const speed = reduced ? 0.45 : 1;
 
   // A kind's spawn() may override the defaults (hearts stay upright).
   const make = (top) => Object.assign({
@@ -88,7 +90,7 @@ export function startParticles(canvas, kindName, colors) {
     canvas.height = h * dpr;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     base = Math.min(60, Math.round((w * h) / 16000)); // quiet: atmosphere, not confetti cannon
-    flakes = Array.from({ length: reduced ? Math.round(base / 3) : want() }, () => make(false));
+    flakes = Array.from({ length: want() }, () => make(false));
   }
 
   function drawOne(p, t, x, y) {
@@ -113,16 +115,16 @@ export function startParticles(canvas, kindName, colors) {
     c.clearRect(0, 0, w, h);
     for (let i = flakes.length - 1; i >= 0; i--) {
       const p = flakes[i];
-      p.y += p.vy * dt;
-      p.rot += p.spin * dt;
+      p.y += p.vy * dt * speed;
+      p.rot += p.spin * dt * speed;
       if (p.y > h + 20 || p.y < -30) {
         if (flakes.length > want()) { flakes.splice(i, 1); continue; } // thinning out after a rush
         flakes[i] = make(true);
       }
       const q = flakes[i];
-      drawOne(q, t, q.x + Math.sin(t * 0.8 + q.phase) * q.sway, q.y);
+      drawOne(q, t, q.x + Math.sin(t * 0.8 * speed + q.phase) * q.sway, q.y);
     }
-    if (!reduced && flakes.length < want()) flakes.push(make(true)); // trickle in from the edge
+    if (flakes.length < want()) flakes.push(make(true)); // trickle in from the edge
     if (kind.show && !reduced && (nextShow -= dt) <= 0) {
       nextShow = rushing() ? rand(0.25, 0.6) : rand(1.4, 2.6);
       spray(rand(w * 0.15, w * 0.85), rand(h * 0.08, h * 0.45));
@@ -136,7 +138,7 @@ export function startParticles(canvas, kindName, colors) {
       p.alpha = Math.min(1, p.life);
       drawOne(p, t, p.x, p.y);
     }
-    if (!reduced || bursts.length) raf = requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   }
 
   function spray(x, y) {
