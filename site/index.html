@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>A letter for you</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='19' rx='3' fill='%23efe4cc'/%3E%3Cpath d='M2 9l14 10L30 9' fill='none' stroke='%23b8892e' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='4' fill='%23b3122e'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Noto+Serif+Khmer:wght@400;600&family=Young+Serif&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/read.css">
+</head>
+<body data-state="loading">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <main>
+    <section id="stage" class="stage">
+      <p id="eyebrow" class="eyebrow">A letter for you</p>
+
+      <div id="envelope" class="envelope">
+        <div class="env-back"></div>
+        <div class="paper-mini" aria-hidden="true"></div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="seal" aria-hidden="true">
+          <span class="seal-half l"><i class="glyph"></i></span>
+          <span class="seal-half r"><i class="glyph"></i></span>
+        </div>
+      </div>
+
+      <form id="unlock" class="unlock" autocomplete="off" hidden>
+        <label id="question" for="answer"></label>
+        <input id="answer" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
+        <button id="unlock-btn" class="btn" type="submit">Break the seal</button>
+        <p id="unlock-error" class="error" role="alert"></p>
+      </form>
+
+      <div id="countdown" class="countdown" hidden>
+        <p class="cd-title">Not yet, my love.</p>
+        <p class="cd-when">This letter opens <span id="cd-date"></span>.</p>
+        <p id="cd-clock" class="cd-clock" aria-live="off"></p>
+      </div>
+
+      <div id="message" class="message" hidden>
+        <p id="message-text"></p>
+      </div>
+    </section>
+
+    <article id="letter" class="letter" hidden>
+      <p id="dear" class="dear"></p>
+      <div id="song" class="song" hidden>
+        <p>Our song</p>
+        <iframe id="song-frame" title="Our song" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <p id="body" class="body"></p>
+      <div id="photos" class="photos" hidden></div>
+      <p id="sign" class="sign"></p>
+      <p id="written" class="written"></p>
+    </article>
+  </main>
+
+  <button id="music" class="music-toggle" type="button" aria-pressed="false" aria-label="Music" hidden>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5.2l12-2.4v12.7a3 3 0 1 1-2-2.83V6.04L9 7.64z"/></svg>
+  </button>
+  <dialog id="lightbox" aria-label="Photo"><img alt=""></dialog>
+
+  <script type="module" src="js/read.js"></script>
+</body>
+</html>

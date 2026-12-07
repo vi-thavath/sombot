@@ -1,0 +1,7 @@
+[data-theme="christmas"] {
+  --bg: #133126; --bg-2: #21503c; --on-bg: #f4ecdf; --on-bg-soft: #a9c1b2;
+  --paper: #fffaf0; --paper-ink: #24302a; --paper-line: rgba(163,32,42,.16);
+  --envelope: #d8b88c; --envelope-shade: #c8a574; --envelope-flap: #d0ad7f;
+  --wax: #a3202a; --wax-hi: #d8505a; --wax-lo: #61101a; --accent: #e0b34f;
+  --liner: repeating-linear-gradient(135deg, #a3202a 0 8px, #f7efe2 8px 16px);
+}

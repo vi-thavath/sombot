@@ -1,0 +1,22 @@
+# Decisions
+
+Append-only. One row per choice. To change a decision, add a new row that says which
+earlier row it supersedes; never edit or delete an old row.
+
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-07 | Agent: Claude Code only | user choice |
+| 2026-12-07 | Delegation: nbc-flash does nothing | user: "just Claude" |
+| 2026-12-07 | Stack: static HTML/CSS/vanilla JS, no build step, hosted on GitHub Pages | user: "yes if possible Github (Alr have account)" |
+| 2026-12-07 | Unlock by per-letter security question; answer is the key | user: "B sound cooler" |
+| 2026-12-07 | Letter is always encrypted (AES-GCM, key from PBKDF2 over the normalised answer) | user hard rule: "letter must be encrypted" |
+| 2026-12-07 | Phone-first; English first, Khmer supported | user: "phone first", "Khmer is fine, but prioritize English" |
+| 2026-12-07 | Themed envelope per occasion: anniversary, Christmas, Valentine's, Women's Day, birthday, celebration | user: "no themes for specific occasion like I told you?" |
+| 2026-12-07 | v1 includes photos, music, "don't open until"; no handwriting font | user choice |
+| 2026-12-07 | Letters stored as encrypted files in the repo, not in the URL (photos too big for a link) | consequence of user wanting photos; proposed by Claude, open to change |
+| 2026-12-07 | Music: royalty-free track per theme + optional YouTube embed link; no copyrighted files in repo | user asked about copyrighted music; proposed by Claude, open to change |
+| 2026-12-07 | Test framework: Node 22 built-in `node:test` | Claude default, not discussed with user — correct me |
+| 2026-12-07 | Theme music: Web Audio music box playing public-domain melodies (Canon in D, Jingle Bells, Für Elise, Vivaldi Spring, Happy Birthday, Ode to Joy); supersedes the royalty-free-track row | Claude choice: no audio files and no licence to check; open to change |
+| 2026-12-07 | Occasion and question stored in clear (envelope must render before unlocking); open-date stays encrypted, so the countdown shows after the right answer | Claude choice, follows the user's "letter must be encrypted" rule |
+| 2026-12-07 | Publishing a letter = upload `{id}.json` to `site/letters/` on github.com, no token in the browser | Claude choice: keeps GitHub credentials out of the site |
+| 2026-12-07 | Browser checks use Playwright with the installed Edge (`channel="msedge"`) | Claude choice: no browser download needed |

@@ -1,0 +1,130 @@
+// Ambient particles behind the envelope: snow, hearts, sparkles, petals or confetti.
+// Speeds are in px per second so the motion is the same at 60 Hz and 120 Hz.
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+function heart(c, s) {
+  c.beginPath();
+  c.moveTo(0, -s * 0.15);
+  c.bezierCurveTo(0, -s * 0.5, -s * 0.5, -s * 0.5, -s * 0.5, -s * 0.15);
+  c.bezierCurveTo(-s * 0.5, s * 0.1, 0, s * 0.3, 0, s * 0.5);
+  c.bezierCurveTo(0, s * 0.3, s * 0.5, s * 0.1, s * 0.5, -s * 0.15);
+  c.bezierCurveTo(s * 0.5, -s * 0.5, 0, -s * 0.5, 0, -s * 0.15);
+  c.fill();
+}
+
+function star(c, s) {
+  c.beginPath();
+  c.moveTo(0, -s);
+  c.quadraticCurveTo(0, 0, s, 0);
+  c.quadraticCurveTo(0, 0, 0, s);
+  c.quadraticCurveTo(0, 0, -s, 0);
+  c.quadraticCurveTo(0, 0, 0, -s);
+  c.fill();
+}
+
+const KINDS = {
+  snow: {
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -10 : rand(0, h), vy: rand(18, 50), size: rand(1.2, 3.4), alpha: rand(0.45, 0.9) }),
+    draw(c, p) { c.beginPath(); c.arc(0, 0, p.size, 0, Math.PI * 2); c.fill(); },
+  },
+  hearts: {
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? h + 20 : rand(0, h), vy: -rand(18, 45), size: rand(7, 15), alpha: rand(0.3, 0.75), rot: rand(-0.3, 0.3), spin: 0 }),
+    draw(c, p) { heart(c, p.size); },
+  },
+  sparkles: {
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? h + 10 : rand(0, h), vy: -rand(6, 16), size: rand(2, 6), alpha: rand(0.4, 1) }),
+    draw(c, p, t) { c.globalAlpha *= 0.55 + 0.45 * Math.sin(t * 2.2 + p.phase); star(c, p.size); },
+  },
+  petals: {
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -10 : rand(0, h), vy: rand(22, 48), size: rand(2.5, 5.5), alpha: rand(0.6, 0.95), round: Math.random() < 0.65 }),
+    draw(c, p) {
+      c.beginPath();
+      if (p.round) c.arc(0, 0, p.size, 0, Math.PI * 2); // mimosa puff
+      else c.ellipse(0, 0, p.size * 1.6, p.size * 0.7, 0, 0, Math.PI * 2); // petal
+      c.fill();
+    },
+  },
+  confetti: {
+    spawn: (w, h, top) => ({ x: rand(0, w), y: top ? -10 : rand(0, h), vy: rand(40, 90), size: rand(4, 8), alpha: rand(0.75, 1) }),
+    draw(c, p, t) { c.scale(1, Math.cos(t * 3 + p.phase)); c.fillRect(-p.size / 2, -p.size, p.size, p.size * 2); },
+  },
+};
+
+export function startParticles(canvas, kindName, colors) {
+  const kind = KINDS[kindName] || KINDS.confetti;
+  const c = canvas.getContext("2d");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w = 0, h = 0, raf = 0, last = performance.now();
+  let flakes = [];
+  let bursts = [];
+
+  // A kind's spawn() may override the defaults (hearts stay upright).
+  const make = (top) => Object.assign({
+    color: pick(colors), phase: rand(0, Math.PI * 2), sway: rand(8, 26), rot: rand(0, Math.PI * 2), spin: rand(-1.5, 1.5),
+  }, kind.spawn(w, h, top));
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth;
+    h = innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const target = Math.min(90, Math.round((w * h) / 11000));
+    flakes = Array.from({ length: reduced ? Math.round(target / 3) : target }, () => make(false));
+  }
+
+  function drawOne(p, t, x, y) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(p.rot);
+    c.globalAlpha = p.alpha;
+    c.fillStyle = p.color;
+    kind.draw(c, p, t);
+    c.restore();
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const t = now / 1000;
+    c.clearRect(0, 0, w, h);
+    for (let i = 0; i < flakes.length; i++) {
+      const p = flakes[i];
+      p.y += p.vy * dt;
+      p.rot += p.spin * dt;
+      if (p.y > h + 20 || p.y < -30) flakes[i] = make(true);
+      drawOne(p, t, p.x + Math.sin(t * 0.8 + p.phase) * p.sway, p.y);
+    }
+    bursts = bursts.filter((p) => (p.life -= dt) > 0);
+    for (const p of bursts) {
+      p.vy += 260 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.spin * 4 * dt;
+      p.alpha = Math.min(1, p.life);
+      drawOne(p, t, p.x, p.y);
+    }
+    if (!reduced || bursts.length) raf = requestAnimationFrame(frame);
+  }
+
+  resize();
+  addEventListener("resize", resize);
+  raf = requestAnimationFrame(frame);
+
+  return {
+    burst(x, y) {
+      if (reduced) return;
+      for (let i = 0; i < 46; i++) {
+        const a = rand(0, Math.PI * 2), v = rand(140, 420);
+        bursts.push(Object.assign(make(false), { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 160, life: rand(1, 1.8) }));
+      }
+      cancelAnimationFrame(raf);
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    },
+    stop() { cancelAnimationFrame(raf); removeEventListener("resize", resize); },
+  };
+}

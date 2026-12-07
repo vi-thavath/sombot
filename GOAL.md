@@ -1,0 +1,49 @@
+# GOAL
+
+## What I want
+
+A website, hosted free on GitHub Pages, where I write a short letter (a sorry, a love
+note, a celebration) to my wife and send her a link she can open on any device. The
+letter is encrypted: it only opens when she types the answer to a question only she
+knows. The letter arrives in an envelope themed for the occasion — wedding anniversary,
+Christmas, Valentine's, Women's Day, birthday, or a general celebration — with its own
+look, animation and music. A letter can carry photos, a song, and a "don't open until"
+date.
+
+## How I will know it worked
+
+- [x] Encrypting a letter then decrypting it with the right answer returns the identical letter (text, photos, music link, open-date).
+- [x] The answer is forgiving of case and spaces: "Phnom Penh" opens a letter whose answer was "phnompenh"; Khmer answers round-trip too.
+- [x] A wrong answer fails to decrypt and the page shows no part of the letter.
+- [x] No letter file in `site/letters/` contains any plaintext of its letter (checked by searching the file for words from the letter).
+- [x] Each of the 6 occasions has a theme folder with an envelope style and a music track, and the letter page renders it with no console errors.
+- [x] The letter page works at 375px wide with no horizontal scroll.
+- [x] Before the "don't open until" date the page shows a countdown instead of the letter.
+- [ ] The site is live at a public github.io URL and a sample letter opens there.
+
+## External dependencies
+
+| What | Where | Verified? |
+|---|---|---|
+| GitHub account + Pages | github.com (user has an account) | not yet |
+| Web Crypto PBKDF2 + AES-GCM | browser / Node 22 `globalThis.crypto` | yes — skeleton test 2026-12-07 |
+| YouTube embed for custom songs | youtube-nocookie.com/embed | not yet (needs network) |
+| Theme music | synthesised in-browser, public-domain melodies | yes — no external dependency |
+| Fonts: Young Serif, Literata, Figtree, Noto Serif Khmer | Google Fonts | not yet on the live site |
+
+## Out of scope
+
+- Accounts, logins, a server or a database.
+- Hosting copyrighted audio files.
+- Handwriting-style fonts.
+- Making the open-date lock cryptographically unbreakable.
+
+## Human judgement required
+
+- Does each envelope feel right for its occasion?
+- Which royalty-free track goes with each theme.
+- Whether a given security question is hard enough for others to guess.
+
+## Do not touch
+
+- `F:/Thavath/ai` (global library) from this project.

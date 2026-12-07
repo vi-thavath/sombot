@@ -1,0 +1,40 @@
+{
+  "_comment": [
+    "PROJECT-LOCAL delegate config. Usually this file needs no editing at all.",
+    "",
+    "Models are defined ONCE globally in F:/Thavath/ai/ai-skills/tools/models.json",
+    "and every project inherits them. This file only picks which one is default.",
+    "",
+    "  python <tools>/delegate.py --list-models        see what is available",
+    "  python <tools>/delegate.py --model nbc-flash       override for one call",
+    "",
+    "Add a project-only model, or override a global one, with a 'models' block",
+    "here - project entries win on name collision:",
+    "",
+    "  \"models\": { \"scratch\": { \"base_url\": \"http://localhost:11434/v1\",",
+    "                            \"model\": \"qwen2.5-coder:7b\" } }",
+    "",
+    "Any key from the registry's 'defaults' can be overridden here for this",
+    "project: max_tokens, temperature, timeout_seconds, max_context_chars,",
+    "enable_thinking."
+  ],
+
+  "default": "nbc-flash",
+
+  "fallback": null,
+
+  "_fallback_note": [
+    "Used on attempt 3, after the default model has failed the acceptance script",
+    "twice. Must be a DIFFERENT MODEL FAMILY to be worth anything - retrying the",
+    "same model on the same prompt is rolling the same dice.",
+    "",
+    "DISABLED 2026-09-17: there is no second family to fall back to. The bank",
+    "endpoint moved to a LiteLLM proxy and this key's team is scoped to exactly",
+    "one model - any other id returns 403 team_model_access_denied listing",
+    "models=['nbc-flash']. The old nbc-agent-code and nbc-gemma-moe ids are gone,",
+    "as are their /v1/code and /v1/gemma path prefixes (404).",
+    "Pointing this at a dead id would burn attempt 3 on a guaranteed failure, so",
+    "the ladder now stops after attempt 2 and escalates to a human.",
+    "Set to another registered model to re-enable the rung."
+  ]
+}

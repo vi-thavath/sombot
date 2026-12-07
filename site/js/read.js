@@ -1,0 +1,186 @@
+// The reading page: fetch the sealed letter, ask her question, open the envelope.
+
+import { openLetter } from "./crypto.js";
+import { loadTheme, applyTheme } from "./themes.js";
+import { createMusicBox } from "./music.js";
+import { startParticles } from "./particles.js";
+import { youtubeId, embedUrl, isSafeImage, isLetterId } from "./util.js";
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const music = createMusicBox();
+let theme, sky;
+
+const setState = (s) => (document.body.dataset.state = s);
+
+function showMessage(text, withWriteLink = false) {
+  $("unlock").hidden = true;
+  $("message").hidden = false;
+  $("message-text").textContent = text;
+  if (withWriteLink) {
+    const a = document.createElement("a");
+    a.href = "write.html";
+    a.textContent = "Write one";
+    $("message-text").append(" ", a);
+  }
+  setState("message");
+}
+
+// Preview from the writing page: it hands the sealed letter over with postMessage.
+function waitForPreview() {
+  if (!window.opener) throw new Error("Open the preview from the writing page.");
+  return new Promise((resolve) => {
+    addEventListener("message", (e) => {
+      if (e.origin === location.origin && e.data?.type === "sombot-preview") resolve(e.data.sealed);
+    });
+    window.opener.postMessage({ type: "sombot-ready" }, location.origin);
+  });
+}
+
+async function getSealed() {
+  if (params.has("preview")) return waitForPreview();
+  const id = params.get("l");
+  if (id === null) return null;
+  if (!isLetterId(id)) throw new Error("This link looks broken. Ask for it to be sent again.");
+  const res = await fetch(`letters/${id}.json`, { cache: "no-store" });
+  if (res.status === 404) throw new Error("This letter hasn't arrived yet. If it was just sent, wait a minute and reload.");
+  if (!res.ok) throw new Error(`The letter couldn't be fetched (error ${res.status}). Reload to try again.`);
+  return res.json();
+}
+
+function renderLetter(letter) {
+  $("dear").textContent = letter.to ? `Dear ${letter.to},` : "Hello, you,";
+  $("body").textContent = letter.text || "";
+  $("sign").textContent = letter.from ? `— ${letter.from}` : "";
+  if (letter.writtenAt) {
+    $("written").textContent = new Date(letter.writtenAt).toLocaleDateString(undefined, { dateStyle: "long" });
+  }
+
+  const photos = (letter.photos || []).filter(isSafeImage);
+  const box = $("photos");
+  box.replaceChildren(...photos.map((src, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("aria-label", `Open photo ${i + 1}`);
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = `Photo ${i + 1}`;
+    btn.append(img);
+    btn.addEventListener("click", () => {
+      $("lightbox").querySelector("img").src = src;
+      $("lightbox").showModal();
+    });
+    return btn;
+  }));
+  box.hidden = photos.length === 0;
+
+  const song = letter.song && youtubeId(`https://youtu.be/${letter.song}`);
+  $("song").hidden = !song;
+  if (song) $("song-frame").src = embedUrl(song);
+}
+
+function setMusic(on) {
+  on ? music.play(theme.melody) : music.stop();
+  $("music").setAttribute("aria-pressed", String(on));
+}
+
+function openEnvelope(letter) {
+  setState("opening");
+  $("countdown").hidden = true;
+  const env = $("envelope");
+  env.classList.add("is-broken");
+  // A YouTube song replaces the music box; she starts it herself.
+  setMusic(!letter.song);
+  setTimeout(() => {
+    env.classList.add("is-open");
+    const r = env.getBoundingClientRect();
+    sky.burst(r.left + r.width / 2, r.top + r.height * 0.3);
+  }, 450);
+  setTimeout(() => {
+    renderLetter(letter);
+    setState("reading");
+    $("letter").hidden = false;
+    $("music").hidden = false;
+    scrollTo(0, 0);
+  }, 2000);
+}
+
+function startCountdown(letter, opensAt) {
+  setState("waiting");
+  $("unlock").hidden = true;
+  $("countdown").hidden = false;
+  $("cd-date").textContent = new Date(opensAt).toLocaleString(undefined, { dateStyle: "full", timeStyle: "short" });
+  const tick = () => {
+    const left = opensAt - Date.now();
+    if (left <= 0) {
+      clearInterval(timer);
+      openEnvelope(letter);
+      return;
+    }
+    const s = Math.floor(left / 1000);
+    const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    $("cd-clock").textContent = `${d ? `${d}d ` : ""}${pad(h)}h ${pad(m)}m ${pad(s % 60)}s`;
+  };
+  const timer = setInterval(tick, 1000);
+  tick();
+}
+
+async function onUnlock(e, sealed) {
+  e.preventDefault();
+  const btn = $("unlock-btn");
+  const answer = $("answer").value;
+  if (!answer.trim()) return;
+  btn.disabled = true;
+  btn.textContent = "Unlocking…";
+  $("unlock-error").textContent = "";
+  const letter = await openLetter(sealed, answer);
+  btn.disabled = false;
+  btn.textContent = "Break the seal";
+  if (!letter) {
+    const env = $("envelope");
+    env.classList.remove("shake");
+    void env.offsetWidth; // restart the animation on every wrong try
+    env.classList.add("shake");
+    $("unlock-error").textContent = "That's not it. Try again — capitals and spaces don't matter.";
+    $("answer").select();
+    return;
+  }
+  $("answer").value = "";
+  $("answer").blur();
+  const opensAt = letter.openAt ? Date.parse(letter.openAt) : NaN;
+  if (opensAt > Date.now()) startCountdown(letter, opensAt);
+  else openEnvelope(letter);
+}
+
+async function main() {
+  $("music").addEventListener("click", () => setMusic(!music.playing));
+  $("lightbox").addEventListener("click", () => $("lightbox").close());
+
+  let sealed;
+  try {
+    sealed = await getSealed();
+  } catch (err) {
+    theme = await loadTheme("celebration");
+    applyTheme(theme);
+    sky = startParticles($("sky"), theme.particles, theme.particleColors);
+    showMessage(err.message);
+    return;
+  }
+
+  theme = await loadTheme(sealed?.theme || "celebration");
+  applyTheme(theme);
+  sky = startParticles($("sky"), theme.particles, theme.particleColors);
+
+  if (!sealed) {
+    showMessage("There's no letter at this address.", true);
+    return;
+  }
+  $("eyebrow").textContent = theme.eyebrow;
+  $("question").textContent = sealed.question;
+  $("unlock").hidden = false;
+  $("unlock").addEventListener("submit", (e) => onUnlock(e, sealed));
+  setState("sealed");
+}
+
+main();

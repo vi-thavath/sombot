@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(python F:/Thavath/ai/ai-skills/tools/judge.py:*)",
+      "Bash(python F:/Thavath/ai/ai-skills/tools/watch.py:*)",
+      "Bash(python F:/Thavath/ai/ai-skills/tools/delegate.py:*)"
+    ]
+  }
+}

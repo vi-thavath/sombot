@@ -1,0 +1,53 @@
+/* The reading page: envelope stage, countdown, letter, music toggle. */
+
+.stage {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 16px 48px;
+  max-width: 440px;
+  margin: 0 auto;
+  transition: opacity .6s, transform .6s;
+}
+body[data-state="loading"] .stage { opacity: 0; }
+body[data-state="reading"] .stage { display: none; }
+
+.unlock { margin: 2.2rem 0 0; text-align: center; }
+.unlock label { font-family: var(--font-display); font-weight: 400; font-size: 1.2rem; line-height: 1.35; margin-bottom: .8rem; }
+.unlock input { text-align: center; font-size: 1.1rem; }
+.unlock .btn { margin-top: .9rem; width: 100%; }
+body[data-state="opening"] .unlock { opacity: 0; transition: opacity .3s; pointer-events: none; }
+
+.countdown, .message { margin: 2.2rem 0 0; text-align: center; }
+.cd-title { font-family: var(--font-display); font-size: 1.6rem; margin: 0; }
+.cd-when { color: var(--on-bg-soft); margin: .4rem 0 0; }
+.cd-clock { font-family: var(--font-display); font-size: clamp(1.8rem, 9vw, 2.6rem); margin: 1rem 0 0; font-variant-numeric: tabular-nums; }
+.message p { font-size: 1.05rem; line-height: 1.5; }
+.message a { color: var(--accent); }
+
+body[data-state="reading"] main { padding: 28px 12px 96px; }
+.letter:not([hidden]) { animation: rise .9s cubic-bezier(.2, .8, .2, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+
+.music-toggle {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 5;
+  width: 52px; height: 52px;
+  display: grid;
+  place-items: center;
+  color: var(--on-bg);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border: 2px solid var(--on-bg-soft);
+  border-radius: 50%;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.music-toggle[aria-pressed="true"] { color: #fff; background: var(--wax); border-color: var(--wax-hi); }
+.music-toggle[aria-pressed="false"] svg { opacity: .55; }
+
+#lightbox { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 92svh; }
+#lightbox::backdrop { background: rgba(0, 0, 0, .85); }
+#lightbox img { display: block; max-width: 96vw; max-height: 92svh; object-fit: contain; }

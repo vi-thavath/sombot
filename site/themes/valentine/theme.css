@@ -1,0 +1,7 @@
+[data-theme="valentine"] {
+  --bg: #5a1430; --bg-2: #8a2342; --on-bg: #fde8ea; --on-bg-soft: #e5aab6;
+  --paper: #fff6f5; --paper-ink: #4a1a26; --paper-line: rgba(179,18,46,.14);
+  --envelope: #f4d0d3; --envelope-shade: #e9b9be; --envelope-flap: #f0c5c9;
+  --wax: #b3122e; --wax-hi: #e04a64; --wax-lo: #6e0a1c; --accent: #ff8fa3;
+  --liner: radial-gradient(#b3122e 0 2.5px, transparent 3px) 0 0 / 14px 14px, #fbe4e6;
+}

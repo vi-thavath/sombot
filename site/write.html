@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Write a letter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='19' rx='3' fill='%23efe4cc'/%3E%3Cpath d='M2 9l14 10L30 9' fill='none' stroke='%23b8892e' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='4' fill='%23b3122e'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Noto+Serif+Khmer:wght@400;600&family=Young+Serif&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/write.css">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <main class="desk">
+    <header>
+      <h1>Write a letter</h1>
+      <p class="hint">Only the person who knows the answer to your question can open it. Everything is locked here in your browser before it goes anywhere.</p>
+    </header>
+
+    <form id="compose" novalidate>
+      <fieldset>
+        <legend>Occasion</legend>
+        <div id="occasions" class="occasions"></div>
+        <div class="envelope small" aria-hidden="true">
+          <div class="env-back"></div>
+          <div class="paper-mini"></div>
+          <div class="env-front"></div>
+          <div class="env-flap"></div>
+          <div class="seal"><span class="seal-half l"><i class="glyph"></i></span><span class="seal-half r"><i class="glyph"></i></span></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your letter</legend>
+        <label for="to">To</label>
+        <input id="to" type="text" placeholder="My love" maxlength="80">
+        <label for="text">Letter</label>
+        <textarea id="text" rows="10" placeholder="Write it the way you'd say it." required></textarea>
+        <label for="from">From</label>
+        <input id="from" type="text" placeholder="Your name" maxlength="80">
+      </fieldset>
+
+      <fieldset>
+        <legend>Extras</legend>
+        <span class="label">Photos <small>(up to 6)</small></span>
+        <div id="thumbs" class="thumbs"></div>
+        <label class="btn quiet file-btn" for="photo-input">Add photos</label>
+        <input id="photo-input" type="file" accept="image/*" multiple class="visually-hidden">
+
+        <label for="song">Song <small>(YouTube link, optional)</small></label>
+        <input id="song" type="url" inputmode="url" placeholder="https://youtu.be/…">
+        <p class="hint">Plays in YouTube's own player inside the letter. Without one, the envelope plays its music box.</p>
+
+        <label for="open-at">Don't open until <small>(optional)</small></label>
+        <input id="open-at" type="datetime-local">
+        <p class="hint">She can answer the question, then sees a countdown until this time. It's a gentle lock: it keeps the surprise, but someone determined with browser tools could get around it.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>The lock</legend>
+        <label for="question">Question only she can answer</label>
+        <input id="question" type="text" placeholder="Where did we have our first date?" maxlength="200" required>
+        <label for="answer">Answer</label>
+        <input id="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <label for="answer2">Answer again</label>
+        <input id="answer2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <p class="hint">Capitals and spaces don't matter. The locked letter is public, so pick something a stranger couldn't guess or look up. A longer answer is safer.</p>
+      </fieldset>
+
+      <details class="advanced">
+        <summary>Site address</summary>
+        <label for="site">Where the site lives</label>
+        <input id="site" type="url" inputmode="url" placeholder="https://yourname.github.io/sombot/">
+        <p class="hint">Used to build her link. Filled in for you when this page is opened from the live site.</p>
+      </details>
+
+      <p id="compose-error" class="error" role="alert"></p>
+      <button id="seal-btn" class="btn seal-btn" type="submit">Seal the letter</button>
+    </form>
+
+    <section id="done" class="done" hidden>
+      <h2>Sealed.</h2>
+      <p>Her link:</p>
+      <div class="link-row">
+        <input id="link" type="text" readonly>
+        <button id="copy" class="btn" type="button">Copy</button>
+      </div>
+      <div class="actions">
+        <button id="download" class="btn" type="button">Download letter file</button>
+        <button id="preview" class="btn quiet" type="button">Preview as she'll see it</button>
+      </div>
+      <h3>To send it</h3>
+      <ol>
+        <li>On GitHub, open your repo's <code>site/letters</code> folder, choose <b>Add file → Upload files</b>, and upload <code id="file-name"></code>.</li>
+        <li>Wait about a minute for the site to update.</li>
+        <li>Send her the link and tell her the question is hers to answer.</li>
+      </ol>
+      <button id="again" class="btn quiet" type="button">Write another</button>
+    </section>
+  </main>
+
+  <script type="module" src="js/write.js"></script>
+</body>
+</html>

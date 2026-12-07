@@ -1,0 +1,7 @@
+[data-theme="anniversary"] {
+  --bg: #1b2140; --bg-2: #2f2c5a; --on-bg: #f1e6cf; --on-bg-soft: #b9b2c9;
+  --paper: #fbf6ea; --paper-ink: #2a2438; --paper-line: rgba(184,137,46,.22);
+  --envelope: #efe4cc; --envelope-shade: #e2d2b0; --envelope-flap: #e8dbbd;
+  --wax: #b8892e; --wax-hi: #e6c372; --wax-lo: #7d5a17; --accent: #d4a64a;
+  --liner: repeating-linear-gradient(45deg, #b8892e 0 2px, #1b2140 2px 12px);
+}

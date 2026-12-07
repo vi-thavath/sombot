@@ -1,0 +1,7 @@
+[data-theme="birthday"] {
+  --bg: #0e4f55; --bg-2: #16757e; --on-bg: #fff4e4; --on-bg-soft: #a7d6d4;
+  --paper: #fffdf7; --paper-ink: #23343a; --paper-line: rgba(232,93,63,.16);
+  --envelope: #fff1de; --envelope-shade: #f3dcbe; --envelope-flap: #fae8cf;
+  --wax: #e85d3f; --wax-hi: #ff9378; --wax-lo: #9b3520; --accent: #f6c445;
+  --liner: repeating-linear-gradient(90deg, #e85d3f 0 10px, #f6c445 10px 20px, #3fb3a8 20px 30px, #fff1de 30px 40px);
+}

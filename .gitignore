@@ -1,0 +1,46 @@
+# --- delegation working files -------------------------------------------
+# Model output staged before it touches the tree, plus pre-overwrite backups
+# and run logs. All reproducible, none of it source.
+.delegate/
+
+# --- superpowers skill links ----------------------------------------------
+# Junctions to F:/Thavath/ai/superpowers/skills/. Machine-local links, not
+# content — git would either commit them as empty dirs or follow them and
+# vendor a second copy of all 14 skills. new-project.ps1 recreates them.
+.claude/skills/
+
+# --- python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# --- editors / os ---------------------------------------------------------
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.swp
+
+# --- local secrets --------------------------------------------------------
+# API keys belong in environment variables (models.json api_key_env), never
+# committed. This catches the accident.
+.env
+*.local.json
+secrets.json
+
+# --- backups ---------------------------------------------------------------
+*.bak
+*.bak-*
+
+# --- Claude Code memory ---------------------------------------------------
+# Shared by every Claude account on this machine via junctions (link_memory.ps1).
+# Holds facts about you, so it stays out of a repo that may be pushed.
+.claude/memory/
+
+# --- sombot ---------------------------------------------------------------
+# The live-site check holds a sample letter's answer.
+tests/live.json
