@@ -45,6 +45,41 @@ function snowflake(c, s, color) {
   c.stroke();
 }
 
+// A small sunflower: a ring of yellow petals around a brown centre.
+function sunflower(c, s) {
+  c.fillStyle = "#ffc21a";
+  for (let i = 0; i < 10; i++) {
+    c.save();
+    c.rotate((i * Math.PI) / 5);
+    c.beginPath();
+    c.ellipse(0, -s * 0.62, s * 0.2, s * 0.42, 0, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+  c.fillStyle = "#6b3e1e";
+  c.beginPath(); c.arc(0, 0, s * 0.36, 0, Math.PI * 2); c.fill();
+}
+
+// A strawberry: red body, green crown, a few seeds.
+function strawberry(c, s) {
+  c.fillStyle = "#e0313d";
+  c.beginPath();
+  c.moveTo(0, s);
+  c.bezierCurveTo(-s * 1.1, s * 0.3, -s * 0.85, -s * 0.7, 0, -s * 0.5);
+  c.bezierCurveTo(s * 0.85, -s * 0.7, s * 1.1, s * 0.3, 0, s);
+  c.fill();
+  c.fillStyle = "#3f8f3a";
+  for (const a of [-0.9, 0, 0.9]) {
+    c.save(); c.translate(0, -s * 0.55); c.rotate(a);
+    c.beginPath(); c.ellipse(0, -s * 0.22, s * 0.13, s * 0.3, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+  c.fillStyle = "#ffe08a";
+  for (const [x, y] of [[-0.3, 0], [0.3, 0], [0, 0.35], [-0.18, 0.6], [0.18, 0.6], [0, -0.2]]) {
+    c.beginPath(); c.arc(x * s, y * s, Math.max(0.7, s * 0.06), 0, Math.PI * 2); c.fill();
+  }
+}
+
 // amount scales how many of each kind fill the screen.
 const KINDS = {
   snow: {
@@ -69,6 +104,22 @@ const KINDS = {
       if (p.shape === "spark") { c.globalAlpha *= 0.55 + 0.45 * Math.sin(t * 2.4 + p.phase); return star(c, p.size); }
       c.scale(Math.cos(t * 2 + p.phase), 1); // a petal turning as it falls
       c.beginPath(); c.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2); c.fill();
+    },
+  },
+  // Birthday (her favourites): sunflower petals turning as they fall, little sunflowers, strawberries.
+  sunflowers: {
+    amount: 1.5,
+    spawn: (w, h, top) => {
+      const shape = pick(["petal", "petal", "petal", "flower", "berry"]);
+      return { x: rand(0, w), y: top ? -14 : rand(0, h), vy: rand(24, 52), shape, alpha: rand(0.75, 1),
+        size: shape === "petal" ? rand(4, 7) : shape === "flower" ? rand(7, 11) : rand(6, 9),
+        ...(shape === "berry" ? { rot: rand(-0.4, 0.4), spin: rand(-0.3, 0.3) } : {}) };
+    },
+    draw(c, p, t) {
+      if (p.shape === "flower") return sunflower(c, p.size);
+      if (p.shape === "berry") return strawberry(c, p.size);
+      c.scale(Math.cos(t * 2 + p.phase), 1); // a petal turning as it falls
+      c.beginPath(); c.ellipse(0, 0, p.size * 0.45, p.size, 0, 0, Math.PI * 2); c.fill();
     },
   },
   hearts: {

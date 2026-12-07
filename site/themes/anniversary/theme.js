@@ -10,8 +10,8 @@ export default {
   icon: "M3 13a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M11 13a5 5 0 1 0 10 0a5 5 0 1 0 -10 0",
   song: "Canon in D",
   particles: "wedding",
-  motifs: ["rings", "heart", "cake", "flute"], // background wallpaper objects (js/motifs.js)
-  particleColors: ["#f4c3cc", "#fbe3e7", "#ffffff", "#d9a441", "#f3d99b"],
+  motifs: ["rings", "heart", "strawberry", "flute", "cake"], // background wallpaper objects (js/motifs.js)
+  particleColors: ["#ffffff", "#ffe6ee", "#ffffff", "#f3d38a", "#ffd28a"], // white petals and gold read on pink
   melody: {
     bpm: 66,
     notes: [...line, ...arp(62), ...arp(57), ...minor(59), ...minor(54), ...arp(55), ...arp(62), ...arp(55), ...arp(57)],
