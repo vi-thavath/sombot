@@ -60,15 +60,19 @@ function sunflower(c, s) {
   c.beginPath(); c.arc(0, 0, s * 0.36, 0, Math.PI * 2); c.fill();
 }
 
-// A strawberry: red body, green crown, a few seeds.
+// A strawberry: bright red body with a thin light outline (so it shows on a red background
+// as well as on the white letter), green crown, a few seeds.
 function strawberry(c, s) {
-  c.fillStyle = "#e0313d";
+  c.fillStyle = "#ff3d52";
+  c.strokeStyle = "rgba(255, 255, 255, 0.7)";
+  c.lineWidth = Math.max(1, s * 0.08);
   c.beginPath();
   c.moveTo(0, s);
   c.bezierCurveTo(-s * 1.1, s * 0.3, -s * 0.85, -s * 0.7, 0, -s * 0.5);
   c.bezierCurveTo(s * 0.85, -s * 0.7, s * 1.1, s * 0.3, 0, s);
   c.fill();
-  c.fillStyle = "#3f8f3a";
+  c.stroke();
+  c.fillStyle = "#4caf50";
   for (const a of [-0.9, 0, 0.9]) {
     c.save(); c.translate(0, -s * 0.55); c.rotate(a);
     c.beginPath(); c.ellipse(0, -s * 0.22, s * 0.13, s * 0.3, 0, 0, Math.PI * 2); c.fill();
@@ -108,11 +112,11 @@ const KINDS = {
   },
   // Birthday (her favourites): sunflower petals turning as they fall, little sunflowers, strawberries.
   sunflowers: {
-    amount: 1.5,
+    amount: 1.2, // fewer, because each one is big
     spawn: (w, h, top) => {
-      const shape = pick(["petal", "petal", "petal", "flower", "berry"]);
-      return { x: rand(0, w), y: top ? -14 : rand(0, h), vy: rand(24, 52), shape, alpha: rand(0.75, 1),
-        size: shape === "petal" ? rand(4, 7) : shape === "flower" ? rand(7, 11) : rand(6, 9),
+      const shape = pick(["flower", "flower", "berry", "berry", "petal"]);
+      return { x: rand(0, w), y: top ? -26 : rand(0, h), vy: rand(26, 54), shape, alpha: rand(0.85, 1),
+        size: shape === "petal" ? rand(6, 10) : shape === "flower" ? rand(12, 20) : rand(10, 16),
         ...(shape === "berry" ? { rot: rand(-0.4, 0.4), spin: rand(-0.3, 0.3) } : {}) };
     },
     draw(c, p, t) {
