@@ -53,4 +53,7 @@ export function applyTheme(theme) {
   root.style.setProperty("--liner-tile", `url("data:image/svg+xml,${encodeURIComponent(tile)}")`);
   // The background: a faint gift-wrap scatter of the occasion's objects.
   root.style.setProperty("--motif-tile", motifTile(theme.motifs || ["sparkle"]));
+  // The same objects as a watermark on the white letter, in a light tint of the occasion colour.
+  const field = getComputedStyle(root).getPropertyValue("--field").trim() || "#161618";
+  root.style.setProperty("--letter-motif", motifTile(theme.motifs || ["sparkle"], field, 0.09));
 }

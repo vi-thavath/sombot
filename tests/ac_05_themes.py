@@ -50,6 +50,8 @@ with served_site(letters) as base, browser() as b:
         assert page.evaluate(PAINTED), f"{t}: particle canvas is blank"
         unlock(page, "Answer")
         page.wait_for_selector("#letter:not([hidden])", timeout=20000)
+        card_bg = page.evaluate("getComputedStyle(document.getElementById('letter')).backgroundImage")
+        assert card_bg.startswith('url("data:image/svg+xml'), f"{t}: letter has no occasion watermark: {card_bg[:60]!r}"
         pressed = page.get_attribute("#music", "aria-pressed")
         assert pressed == "true", f"{t}: music toggle aria-pressed={pressed!r} after opening"
         page.click("#music")

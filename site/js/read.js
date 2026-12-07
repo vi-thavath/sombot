@@ -126,7 +126,7 @@ function openEnvelope(letter) {
     // The occasion's effect moves in front of the letter: a flurry as it opens, then a light drift.
     $("sky").classList.add("front");
     sky.setFront(true);
-    sky.setDensity(0.5);
+    sky.setDensity(0.85);
     sky.rush(4.5);
   }, 2000);
 }

@@ -72,7 +72,7 @@ export function startParticles(canvas, kindName, colors) {
   // a rush fills the screen for a few seconds as the letter opens.
   let base = 0, density = 1, rushUntil = 0, front = false;
   const rushing = () => performance.now() < rushUntil;
-  const want = () => (rushing() ? Math.max(70, base * 4) : Math.round(base * density * (reduced ? 0.6 : 1)));
+  const want = () => (rushing() ? Math.max(120, base * 4) : Math.round(base * density * (reduced ? 0.6 : 1)));
   // With "reduce motion" on, the effect still drifts, just slowly; flurry, bursts and fireworks are skipped.
   const speed = reduced ? 0.45 : 1;
 
@@ -89,7 +89,7 @@ export function startParticles(canvas, kindName, colors) {
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    base = Math.min(60, Math.round((w * h) / 16000)); // quiet: atmosphere, not confetti cannon
+    base = Math.min(110, Math.round((w * h) / 8000)); // ~36 on a phone: plenty, still not a blizzard
     flakes = Array.from({ length: want() }, () => make(false));
   }
 
@@ -97,7 +97,7 @@ export function startParticles(canvas, kindName, colors) {
     c.save();
     c.translate(x, y);
     c.rotate(p.rot);
-    c.globalAlpha = p.alpha * 0.8 * Math.min(1, (t - p.born) / 0.6); // fade in, never pop
+    c.globalAlpha = p.alpha * 0.8 * Math.min(1, (t - p.born) / 0.6) * (p.fade ?? 1); // fade in and out, never pop
     c.fillStyle = p.color;
     if (front) { // over the white letter, a faint shadow keeps white snow and confetti visible
       c.shadowColor = "rgba(0, 0, 0, 0.22)";
@@ -125,6 +125,13 @@ export function startParticles(canvas, kindName, colors) {
       drawOne(q, t, q.x + Math.sin(t * 0.8 * speed + q.phase) * q.sway, q.y);
     }
     if (flakes.length < want()) flakes.push(make(true)); // trickle in from the edge
+    // After a rush, the surplus fades out over ~1.5 s instead of lingering until it drifts away.
+    const surplus = flakes.length - want();
+    for (let i = flakes.length - 1, n = 0; n < surplus; i--, n++) {
+      const p = flakes[i];
+      p.fade = (p.fade ?? 1) - dt / 1.5;
+      if (p.fade <= 0) flakes.splice(i, 1);
+    }
     if (kind.show && !reduced && (nextShow -= dt) <= 0) {
       nextShow = rushing() ? rand(0.25, 0.6) : rand(1.4, 2.6);
       spray(rand(w * 0.15, w * 0.85), rand(h * 0.08, h * 0.45));

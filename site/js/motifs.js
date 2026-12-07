@@ -27,13 +27,13 @@ export const M = {
 const SPOTS = [[18, 20, 46, -12], [150, 6, 38, 10], [232, 92, 50, -6], [92, 108, 40, 18], [8, 190, 42, 8], [170, 196, 48, -16], [262, 250, 34, 12]];
 
 // An SVG tile (as a CSS url()) of the given objects, cycled through the placements.
-export function motifTile(names, stroke = "rgba(255,255,255,0.12)") {
+export function motifTile(names, stroke = "#ffffff", opacity = 0.12) {
   const shapes = SPOTS.map(([x, y, size, rot], i) => {
     const d = M[names[i % names.length]];
     const k = size / 24;
     return `<g transform="translate(${x} ${y}) rotate(${rot} ${size / 2} ${size / 2}) scale(${k})"><path d="${d}" vector-effect="non-scaling-stroke"/></g>`;
   }).join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">` +
-    `<g fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${shapes}</g></svg>`;
+    `<g fill="none" stroke="${stroke}" stroke-opacity="${opacity}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${shapes}</g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
