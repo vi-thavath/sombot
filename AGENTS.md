@@ -18,7 +18,8 @@ GitHub Pages serving `site/`. Letters: encrypted JSON in `site/letters/{id}.json
 - Test:   `node --test "tests/*.test.mjs"`
 - Lint:   none yet
 - Accept: `foreach ($f in Get-ChildItem tests/ac_*.py) { python $f.FullName; "$($f.Name) exit=$LASTEXITCODE" }`
-- Deploy: `git push origin main` → `.github/workflows/pages.yml` publishes `site/` to Pages
+- Deploy: `git pull --rebase origin main; git push origin main` → `.github/workflows/pages.yml` publishes `site/` to Pages.
+  Pull first, always: the writing page commits letters to GitHub directly (one-tap sending).
 
 ## Conventions
 - The letter text, photos, music link and open-date leave the writer's browser ONLY as
