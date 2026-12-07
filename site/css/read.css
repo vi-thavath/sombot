@@ -39,9 +39,19 @@ body[data-state="message"] .envelope, body[data-state="message"] .headline { dis
   50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent); }
 }
 .envelope.checking button.seal { animation: none; opacity: .75; }
-body[data-state="opening"] .unlock,
-body[data-state="opening"] .eyebrow,
-body[data-state="opening"] .headline { opacity: 0; transition: opacity .3s; pointer-events: none; }
+body:is([data-state="opening"], [data-state="morphing"]) :is(.unlock, .eyebrow, .headline) { opacity: 0; transition: opacity .3s; pointer-events: none; }
+
+/* While the card grows into the letter, the envelope floats above the page as it falls away,
+   and the letter is laid out (so the card knows where to go) but not yet shown. */
+body[data-state="morphing"] .stage { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+body[data-state="morphing"] .letter { visibility: hidden; }
+.ghost {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+  background: var(--letter-motif, none) 0 0 / 300px 300px repeat, #fff;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .45);
+}
 
 .countdown { text-align: center; }
 .countdown .cd-clock { margin-top: 10px; }
@@ -53,9 +63,10 @@ body[data-state="opening"] .headline { opacity: 0; transition: opacity .3s; poin
 .message p { margin: 0; font-size: clamp(24px, 7vw, 30px); line-height: 1.25; font-weight: 600; letter-spacing: -.015em; }
 .message a { color: var(--accent); }
 
-body[data-state="reading"] main { padding: 24px 12px 112px; }
-.letter:not([hidden]) { animation: rise .9s cubic-bezier(.2, .8, .2, 1); }
-@keyframes rise { from { opacity: 0; transform: translateY(48px) scale(.94); filter: blur(6px); } }
+body:is([data-state="reading"], [data-state="morphing"]) main { padding: 24px 12px 112px; }
+/* Once the card has become the letter, its lines arrive one after another. */
+.letter.entering > * { animation: line-in .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 80ms + 40ms); }
+@keyframes line-in { from { opacity: 0; transform: translateY(14px); } }
 
 .music-bar {
   position: fixed;

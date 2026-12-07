@@ -73,19 +73,30 @@ function drawThumbs() {
   document.querySelector(".file-btn").hidden = photos.length >= MAX_PHOTOS;
 }
 
+// Shrinking a phone photo takes a moment each, so show how far along it is.
+function showProgress(done, total) {
+  const btn = document.querySelector(".file-btn");
+  $("photo-progress").hidden = done >= total;
+  btn.classList.toggle("busy", done < total);
+  $("photo-bar").style.width = `${Math.round((done / total) * 100)}%`;
+  $("photo-progress-text").textContent = `Adding photo ${Math.min(done + 1, total)} of ${total}…`;
+}
+
 async function addPhotos(files) {
   $("compose-error").textContent = "";
-  for (const file of files) {
-    if (photos.length >= MAX_PHOTOS) {
-      $("compose-error").textContent = `A letter holds up to ${MAX_PHOTOS} photos.`;
-      break;
-    }
+  const room = MAX_PHOTOS - photos.length;
+  if (files.length > room) $("compose-error").textContent = `A letter holds up to ${MAX_PHOTOS} photos.`;
+  const todo = files.slice(0, Math.max(0, room));
+  for (let i = 0; i < todo.length; i++) {
+    showProgress(i, todo.length);
     try {
-      photos.push(await shrink(file));
+      photos.push(await shrink(todo[i]));
+      drawThumbs(); // each photo appears as soon as it's ready
     } catch {
-      $("compose-error").textContent = `"${file.name}" couldn't be read as a photo. Try a JPEG or PNG.`;
+      $("compose-error").textContent = `"${todo[i].name}" couldn't be read as a photo. Try a JPEG or PNG.`;
     }
   }
+  showProgress(todo.length, todo.length || 1);
   drawThumbs();
 }
 

@@ -69,6 +69,11 @@ textarea.paper::placeholder { color: var(--ink-muted); }
   cursor: pointer;
 }
 .file-btn { width: 100%; }
+.file-btn.busy { opacity: .5; pointer-events: none; }
+.progress { margin: 0 0 12px; }
+.progress-track { height: 8px; border-radius: 999px; background: var(--glass); overflow: hidden; }
+.progress-bar { height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .3s ease; }
+.progress .hint { margin-top: 8px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .advanced { margin: 0 0 14px; padding: 0 4px; }

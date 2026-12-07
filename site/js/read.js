@@ -102,36 +102,61 @@ function setMusic(on) {
   showPlaying(on);
 }
 
-function openEnvelope(letter) {
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion ? 0 : ms));
+
+// The card that rose out of the envelope grows into the letter: one continuous motion.
+// A plain white "ghost" travels from the card's box to the letter's box while the envelope
+// falls away beneath it; then the letter's lines fade in, top to bottom.
+async function morphIntoLetter(letter) {
+  const from = document.querySelector("#envelope .card-mini").getBoundingClientRect();
+  renderLetter(letter);
+  setState("morphing"); // the stage floats above the page; the letter is laid out but invisible
+  $("letter").hidden = false;
+  scrollTo(0, 0);
+  const to = $("letter").getBoundingClientRect();
+  $("envelope").classList.add("is-leaving");
+
+  const ghost = document.createElement("div");
+  ghost.className = "ghost";
+  document.body.append(ghost);
+  const box = (r, radius) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: radius });
+  await ghost.animate([box(from, "12px"), box(to, "24px")], {
+    duration: reducedMotion ? 1 : 750,
+    easing: "cubic-bezier(.65, 0, .25, 1)",
+    fill: "forwards",
+  }).finished;
+
+  setState("reading");
+  $("letter").classList.add("entering");
+  [...$("letter").children].forEach((el, i) => el.style.setProperty("--i", i));
+  ghost.remove();
+  $("music-bar").hidden = false;
+  // A flurry as the letter opens, then a steady drift; shadowed so white snow shows on the white card.
+  sky.setFront(true);
+  sky.setDensity(0.85);
+  sky.rush(4.5);
+}
+
+async function openEnvelope(letter) {
   setState("opening");
   $("countdown").hidden = true;
   const env = $("envelope");
-  // 1 the seal swells and a ring ripples out; 2 it cracks, sparks fly; 3 the flap flips open and
-  // the letter slides up; 4 the envelope drops away and the letter comes forward.
-  env.classList.add("is-breaking");
-  setTimeout(() => {
-    env.classList.add("is-broken");
-    const s = $("unlock-btn").getBoundingClientRect();
-    sky.burst(s.left + s.width / 2, s.top + s.height / 2);
-  }, 260);
-  setTimeout(() => env.classList.add("is-open"), 620);
-  setTimeout(() => env.classList.add("is-leaving"), 1750);
   // A YouTube song replaces the music box. It autoplays as the letter opens (her tap on
-  // "Break the seal" counts); where the browser refuses, the music bar's play starts it.
+  // the seal counts); where the browser refuses, the music bar's play starts it.
   songId = (letter.song && youtubeId(`https://youtu.be/${letter.song}`)) || null;
   if (songId) $("music-name").textContent = "Our song";
   else setMusic(true);
-  setTimeout(() => {
-    renderLetter(letter);
-    setState("reading");
-    $("letter").hidden = false;
-    $("music-bar").hidden = false;
-    scrollTo(0, 0);
-    // A flurry as the letter opens, then a steady drift; shadowed so white snow shows on the white card.
-    sky.setFront(true);
-    sky.setDensity(0.85);
-    sky.rush(4.5);
-  }, 2250);
+
+  env.classList.add("is-breaking"); // 1 the seal swells, a ring ripples out
+  await wait(260);
+  env.classList.add("is-broken"); // 2 it cracks, sparks fly
+  const s = $("unlock-btn").getBoundingClientRect();
+  sky.burst(s.left + s.width / 2, s.top + s.height / 2);
+  await wait(300);
+  env.classList.add("is-open"); // 3 the flap flips open, the card slides up
+  await wait(1150);
+  await morphIntoLetter(letter); // 4 the card becomes the letter, the envelope falls away
 }
 
 function startCountdown(letter, opensAt) {
