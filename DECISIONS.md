@@ -20,3 +20,5 @@ earlier row it supersedes; never edit or delete an old row.
 | 2026-12-07 | Occasion and question stored in clear (envelope must render before unlocking); open-date stays encrypted, so the countdown shows after the right answer | Claude choice, follows the user's "letter must be encrypted" rule |
 | 2026-12-07 | Publishing a letter = upload `{id}.json` to `site/letters/` on github.com, no token in the browser | Claude choice: keeps GitHub credentials out of the site |
 | 2026-12-07 | Browser checks use Playwright with the installed Edge (`channel="msedge"`) | Claude choice: no browser download needed |
+| 2026-12-07 | Local repo rebuilt with SHA-256 object format to match the GitHub repo (old SHA-1 .git kept as a scratchpad backup) | user choice: "Convert local to SHA-256" |
+| 2026-12-07 | Fixed library pre-push hook (`ai-skills/tools/hooks/git/pre-push`): an all-zero ref id of any length means "new branch"; added a SHA-256 case to `tools/tests/ac_pre_push.py` | user choice: "Fix library hook first" |
