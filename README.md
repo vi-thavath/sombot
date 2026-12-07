@@ -15,6 +15,11 @@ Occasions: wedding anniversary · Christmas · Valentine's Day · Women's Day ·
    and upload it. The site updates in about a minute.
 5. Send her the link shown on the page.
 
+## Remove a letter
+
+On GitHub, open `site/letters/<id>.json` → **Delete file** → commit. Her link stops working
+about a minute later. Git keeps the old file in the repo's history, still encrypted.
+
 ## Run locally
 
 ```powershell
