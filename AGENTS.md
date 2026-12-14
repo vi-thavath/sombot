@@ -51,12 +51,13 @@ this file before reporting. Report exit codes and counts, never "PASS".
   debugging, review) only when a step needs one, by path from `F:/Thavath/ai/superpowers/skills/`.
 
 ## Delegation (who does what)
-Local model (nbc-flash) does: nothing.
+Local model (nbc-flash) does: code + reading.
 - Claude: plans, writes specs and acceptance scripts, reviews, hard debugging.
-- nbc-flash: reading large inputs, extraction, boilerplate, and code only when the spec is
-  clearly shorter than the code. Its output is a claim; a script checks it.
-- Sonnet (`coder-sonnet` subagent): code nbc-flash failed twice, or code whose spec would be
-  as long as the code. Haiku (`explore-cheap`): searching the codebase.
+- nbc-flash: types the code from a skeleton spec, reads large inputs, extracts. Its output
+  is a claim; a script checks it.
+- Sonnet (`coder-sonnet` subagent): code nbc-flash returned empty or failed twice. Haiku
+  (`explore-cheap`): searching the codebase. Full table: `RULES.md` "Models and context".
+- Confidential data: no (letter text and answers still never go in the repo or logs).
 - Judge every result with `python F:/Thavath/ai/ai-skills/tools/judge.py tests/ac_*.py`.
 - Live view: `python F:/Thavath/ai/ai-skills/tools/watch.py` in a split terminal.
 
