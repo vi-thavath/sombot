@@ -1,5 +1,8 @@
 # GOAL
 
+> **Status: v1 is finished and live** (owner, 2026-12-16). Do not rebuild it. Every check below
+> is met (`ac_08`, live letter, passed 2026-12-16). New work starts from a new request.
+
 ## What I want
 
 A website, hosted free on GitHub Pages, where I write a short letter (a sorry, a love
@@ -19,7 +22,7 @@ date.
 - [x] Each of the 7 occasions has a theme folder with an envelope style and a music track, and the letter page renders it with no console errors.
 - [x] The letter page works at 375px wide with no horizontal scroll.
 - [x] Before the "don't open until" date the page shows a countdown instead of the letter.
-- [ ] The site is live at a public github.io URL and a sample letter opens there.
+- [x] The site is live at a public github.io URL and a sample letter opens there.
 
 ## External dependencies
 

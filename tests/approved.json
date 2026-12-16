@@ -1,0 +1,15 @@
+{
+ "ac_01_roundtrip.py": "46938f324d3f1039840fe14d17b8388a02b66de1f5b686e524f4c476c9c629f6",
+ "ac_02_forgiving_answer.py": "e05dc847ad9016fa14c1d2ec0f421ef252fa9fd754d111a7cde8fd30ffb39bca",
+ "ac_03_wrong_answer.py": "9826a0da32d115de95a3fa92ca0178a4255637085fe1bd6a19dda626f864f460",
+ "ac_04_no_plaintext.py": "58a712b0e9178701ee335493af7d9c6f4968dfd72c324aa781fb309335a2a01f",
+ "ac_05_themes.py": "b03d190cc99989c7e2903c1fa30e564f16c27a0072c6101a14b8344768171003",
+ "ac_06_mobile.py": "e007bcea9bb41b5f26608c3a390347f4492a41bc18d122b0da4388bba8d65dbc",
+ "ac_07_countdown.py": "b91a9eaaaa57a9639eb18b81f789f86281b5d57904d4404dd1c2e744034687fd",
+ "ac_08_live.py": "5617fadedc5f3b39fccfc370d0a40638e4989fd342daccf8a7646538f47a1bad",
+ "ac_09_song_and_effects.py": "78c1a2f880fcc2eb5006678b429e1e0d533b396287ef6f6f52d96908268099d7",
+ "ac_10_stamped_build.py": "0f7bc02b8dd747a178ba1c08bd306c0f6dc23c838018413fd40a42d8568e7aa1",
+ "ac_11_photo_progress.py": "8462ce856136c5e2047cc7f37e43ecc6d0ffdeb8f27defdcb89f70b1cc2682b2",
+ "ac_12_one_tap_send.py": "a5f1dbb0741674cfadea2b3191443486b7917f1410d132dc0b7e3ddbb8ac3212",
+ "ac_13_no_lost_letters.py": "bcfc5c159b500147d22ccfbd3efd444be92ee59db3bb878d4eb9ce3c5370cdf0"
+}

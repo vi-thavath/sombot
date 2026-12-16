@@ -2,10 +2,10 @@
 # This is the AI's working memory — updated every sprint
 # On reconnect or new session: load THIS file + AGENTS.md + GOAL.md + DECISIONS.md
 
-Last updated: 2026-12-07
-Current sprint: 1 (complete)
+Last updated: 2026-12-16
+Current sprint: 1 (complete, reviewed 2026-12-16)
 Project: Sombot — encrypted letters in occasion envelopes
-Overall status: LIVE, in use. One GOAL.md check open (ac_08, live letter).
+Overall status: v1 FINISHED and LIVE (owner, 2026-12-16). Do not rebuild. All GOAL.md checks met (ac_08 passed 2026-12-16).
 
 Live: https://vi-thavath.github.io/sombot/ · writer: /write.html · repo: github.com/vi-thavath/sombot (SHA-256 objects)
 
@@ -33,26 +33,24 @@ Shipped (commits afb21ae → ddec5b7):
 - Evening: all effects ~1.5-2x bigger; New Year = falling gold/silver stars + confetti + bigger
   fireworks; Celebration = festive teal #08615e, gold seal, multicolour confetti + gold stars.
 
-Tests: node unit (4) + tests/ac_01..ac_12 (Playwright on installed Edge). All exit 0
-except ac_08 (needs tests/live.json — a real letter's link, answer, expected line).
+Tests: node unit (4) + tests/ac_01..ac_13 (Playwright on installed Edge). All exit 0
+(ac_08 reads tests/live.json, gitignored: a live test letter's link, answer, expected line).
 
 ---
 
 ## Open items
 | Item | Waiting on | Status |
 |------|------------|--------|
-| ac_08 live check | user: a test letter's link + answer + one line → tests/live.json | open |
-| Library hook fix in F:/Thavath/ai (pre-push SHA-256 + its test) | user review/commit in that repo | uncommitted there |
 | Claude Design canvas still shows the first New Year icon | only if user wants it synced | optional |
 | Possible: Khmer New Year occasion (offered, not chosen) | user | idea |
 | Stale GitHub Actions run #1 shown "In progress" | user can cancel it in Actions | harmless |
 
 ---
 
-## Open Bugs
+## Open Bugs (details: BUGS.md)
 | Bug | Severity | Sprint found | Status |
 |-----|----------|-------------|--------|
-| _(none)_ | | | |
+| _(none; BUG-01 to 03 fixed 2026-12-16, tests/ac_13)_ | | | |
 
 ---
 

@@ -8,7 +8,9 @@ One page. The rules live in `AGENTS.md`; this is just how to drive.
    can run ("the report has 12 pages", not "the report is good"). Each line becomes a
    `tests/ac_*.py`, and only those scripts can mark work done.
 2. Check the **Delegation** line in `AGENTS.md`: what the local model (nbc-flash) does here.
-3. Type `/start` to plan with Claude step by step, or `/auto` to let it run on its own.
+3. Type `/team <a few lines on what you want>` to run it as a team: it says the job back,
+   you correct once, approve the criteria, and it builds, tests, reviews and reports.
+   Or drive it yourself: `/start` to plan step by step, `/auto` to build on its own.
 
 ## Every day
 
@@ -16,6 +18,7 @@ One page. The rules live in `AGENTS.md`; this is just how to drive.
 |---|---|
 | Pick up where you left off | `/resume` |
 | See where things stand | `/status` |
+| Run the whole project from one brief | `/team <brief>` |
 | Plan / build / test / review a sprint | `/start` → `/build` → `/test` → `/review` |
 | Hand one task to the local model | `/delegate` |
 | Let it run unattended until done or stuck | `/auto` |

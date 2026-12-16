@@ -49,3 +49,6 @@ earlier row it supersedes; never edit or delete an old row.
 | 2026-12-14 | /team model: sonnet | user: "1.a" (No, Sonnet) |
 | 2026-12-14 | Delegation: nbc-flash does code + reading; supersedes "nbc-flash does nothing" (2026-12-07) | user: "2.a" |
 | 2026-12-14 | Project data is not confidential; the rule that letter text never enters the repo or logs stays | user: "3. not confidential" |
+| 2026-12-16 | Sombot v1 is finished; only ac_08 (live letter check) is left open | user: "sombot v1 is already finished anyway" |
+| 2026-12-16 | Adopt the `gate.py` check in `/done`; current `tests/ac_*.py` locked as approved in `tests/approved.json` | user: "yeah do it all bro" |
+| 2026-12-16 | "Write another" asks before discarding a letter that was neither downloaded nor published; locked test `ac_12` gained one line to answer it, and the tests were re-approved | user: "Yes, change ac_12 (Recommended)" |

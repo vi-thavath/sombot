@@ -42,6 +42,7 @@ with served_site() as base, browser() as b:
     page = ctx.new_page()
     errors = watch_errors(page)
     page.route("https://api.github.com/**", fake_github)
+    page.on("dialog", lambda d: d.accept())  # step 2 discards an unsent letter on purpose
 
     # 1. No key yet: sealing shows the manual steps and no status.
     write_letter(page, base)

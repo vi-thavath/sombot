@@ -75,10 +75,14 @@ function drawThumbs() {
 }
 
 // Shrinking a phone photo takes a moment each, so show how far along it is.
+// Sealing waits for it: a letter sealed halfway would go out with photos missing.
 function showProgress(done, total) {
-  const btn = document.querySelector(".file-btn");
-  $("photo-progress").hidden = done >= total;
-  btn.classList.toggle("busy", done < total);
+  const busy = done < total;
+  $("photo-progress").hidden = !busy;
+  document.querySelector(".file-btn").classList.toggle("busy", busy);
+  $("photo-input").disabled = busy;
+  $("seal-btn").disabled = busy;
+  $("seal-btn").textContent = busy ? "Adding photos…" : "Seal the letter";
   $("photo-bar").style.width = `${Math.round((done / total) * 100)}%`;
   $("photo-progress-text").textContent = `Adding photo ${Math.min(done + 1, total)} of ${total}…`;
 }
@@ -180,12 +184,15 @@ async function publishFlow() {
 
   const id = letterId;
   show("Publishing…");
+  $("again").disabled = true; // stay here until GitHub answers, so a failure is seen
   try {
     await publishLetter(settings, id, sealed);
   } catch (err) {
     show(err.message, "bad");
     showManual(true);
     return;
+  } finally {
+    $("again").disabled = false;
   }
   unsaved = false;
   $("done-title").textContent = "Sealed and sent.";
@@ -248,6 +255,8 @@ function preview() {
 }
 
 function writeAnother() {
+  if (unsaved && !confirm("This letter hasn't been downloaded or published. Discard it and write another?")) return;
+  unsaved = false;
   $("compose").reset();
   photos = [];
   drawThumbs();
