@@ -112,7 +112,7 @@ def watch_errors(page):
     """Collect console errors and uncaught exceptions. Font requests are allowed to fail offline."""
     errors = []
     page.on("pageerror", lambda e: errors.append(f"PAGEERROR: {e}"))
-    page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "fonts.g" not in m.text else None)
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "fonts.g" not in m.text + m.location.get("url", "") else None)
     return errors
 
 
