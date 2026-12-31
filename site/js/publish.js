@@ -34,22 +34,25 @@ export function guessRepo(href = location.href) {
   return user && first && !first.endsWith(".html") ? `${user}/${first}` : "";
 }
 
-const validRepo = (repo) => /^[\w.-]+\/[\w.-]+$/.test(repo || "");
+export const validRepo = (repo) => /^[\w.-]+\/[\w.-]+$/.test(repo || "");
 
-function base64Utf8(text) {
+export function base64Utf8(text) {
   const bytes = new TextEncoder().encode(text);
   let s = "";
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
 
+// One request to GitHub. Throws only when it can't be reached.
+export function api(method, path, token, body, accept = "application/vnd.github+json", signal) {
+  const headers = { Accept: accept, "X-GitHub-Api-Version": "2022-11-28" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return fetch(`${API}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: "no-store", signal });
+}
+
 async function call(method, path, token, body) {
   try {
-    return await fetch(`${API}${path}`, {
-      method,
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-      body: body && JSON.stringify(body),
-    });
+    return await api(method, path, token, body);
   } catch {
     throw new Error("Couldn't reach GitHub. Check the connection, or download the file and upload it instead.");
   }

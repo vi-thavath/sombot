@@ -52,3 +52,14 @@ earlier row it supersedes; never edit or delete an old row.
 | 2026-12-16 | Sombot v1 is finished; only ac_08 (live letter check) is left open | user: "sombot v1 is already finished anyway" |
 | 2026-12-16 | Adopt the `gate.py` check in `/done`; current `tests/ac_*.py` locked as approved in `tests/approved.json` | user: "yeah do it all bro" |
 | 2026-12-16 | "Write another" asks before discarding a letter that was neither downloaded nor published; locked test `ac_12` gained one line to answer it, and the tests were re-approved | user: "Yes, change ac_12 (Recommended)" |
+| 2026-12-31 | /team model: opus for phase 2; supersedes "sonnet" (2026-12-14) | user: "run Opus bruh" |
+| 2026-12-31 | A reply is an actual letter, shown as a thread with the letter it answers | user: "it would be an actual letter bro , bsically like a thread of some sort" |
+| 2026-12-31 | Unsent replies are not saved on the device | user: "saved : no , she can only write and replay" |
+| 2026-12-31 | Replies can carry photos: uploaded sealed to a separate public replies repo, with a key limited to that repo sealed inside each new letter; words-only link as the fallback. Accepted risk: whoever guesses a letter's answer can add or delete files in the replies repo, not the site | user: "alright then let's go", after the trade-off was explained |
+| 2026-12-31 | A reply can carry a YouTube song, like a letter | user: "and music ?" |
+| 2026-12-31 | "Tap to play our song" prompt when the browser holds a YouTube song back; phase 2 tests ac_14 to ac_20 approved and locked; build into site/ | user: "ok yeah let's do that ." |
+| 2026-12-31 | Phase 2 code applied from the tested reference instead of retyping it through nbc-flash | Claude choice: the finished, tested code already existed, and a spec would have been as long as the code |
+| 2026-12-31 | Locked test ac_20 changed: half-second pause between scrolling to the player and clicking it (same checks); re-approved | user: "ok sure." |
+| 2026-12-31 | The replies repo lives in a free GitHub organization, and the page refuses one under the site's own owner (all github.io pages of one owner share browser storage); supersedes "separate repo under the same account". Locked ac_19 updated and re-approved | user: "ok done in an org", then "yes pls" |
+| 2026-12-31 | One `.betterleaksignore` entry for a SHA-256 test fingerprint in tests/approved.json (false positive); push phase 2 to main when tests and review are clean | user: "yes pls" |
+| 2026-12-31 | Added ac_21 and ac_22 (checks for the two reviews' bugs) and locked them; no approved check was loosened | Claude choice: adding tests needs no approval; tell me if you disagree |

@@ -1,6 +1,9 @@
 // The reading page: fetch the sealed letter, ask her question, open the envelope.
 
 import { openLetter } from "./crypto.js";
+import { openReply } from "./replylink.js";
+import { offerReply } from "./reply.js";
+import { fetchReply, usable } from "./replystore.js";
 import { loadTheme, applyTheme } from "./themes.js";
 import { createMusicBox } from "./music.js";
 import { startParticles } from "./particles.js";
@@ -9,7 +12,14 @@ import { youtubeId, embedUrl, YT_ORIGIN, isSafeImage, isLetterId } from "./util.
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const music = createMusicBox();
+// A reply link is the letter's own link plus the sealed reply: ?l=<id>#r=<code>
+const replyCode = params.has("l") && location.hash.startsWith("#r=") ? location.hash.slice(3) : null;
+// ...or, when it was uploaded: ?l=<id>&reply=1
+const uploaded = params.has("l") && params.has("reply");
+const isReply = uploaded || replyCode !== null;
 let theme, sky;
+let afterOpening = null; // what appears under the letter once it is open: the thread, or "Write back"
+let songPlayed = false;
 let songId = null; // set when the letter carries a YouTube song: the music bar then drives that player
 
 const setState = (s) => (document.body.dataset.state = s);
@@ -44,23 +54,50 @@ async function getSealed() {
   if (id === null) return null;
   if (!isLetterId(id)) throw new Error("This link looks broken. Ask for it to be sent again.");
   const res = await fetch(`letters/${id}.json`, { cache: "no-store" });
+  // The reply is whole in its link, so it opens even if the letter it answers was removed.
+  if (res.status === 404 && replyCode !== null) return { question: "What was the answer to your letter's question?" };
   if (res.status === 404) throw new Error("This letter hasn't arrived yet. If it was just sent, wait a minute and reload.");
   if (!res.ok) throw new Error(`The letter couldn't be fetched (error ${res.status}). Reload to try again.`);
   return res.json();
 }
 
+const dated = (label, letter) => {
+  const day = new Date(letter.writtenAt || NaN);
+  return isNaN(day) ? label : `${label} · ${day.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`;
+};
+
 function renderLetter(letter) {
-  const date = letter.writtenAt
-    ? new Date(letter.writtenAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })
-    : "";
-  $("meta").textContent = [theme.label, date].filter(Boolean).join(" · ");
+  $("meta").textContent = dated(isReply ? "A reply" : theme.label, letter);
   $("dear").textContent = letter.to ? `Dear ${letter.to},` : "Hello, you,";
   $("body").textContent = letter.text || "";
   $("sign").textContent = letter.from || "";
   $("signoff").hidden = !letter.from;
 
-  const photos = (letter.photos || []).filter(isSafeImage);
-  const box = $("photos");
+  renderPhotos($("photos"), letter);
+
+  const song = letter.song && youtubeId(`https://youtu.be/${letter.song}`);
+  $("song").hidden = !song;
+  if (song) {
+    const frame = $("song-frame");
+    // Ask the player to report its state, so the music bar shows play/pause truthfully.
+    frame.addEventListener("load", () => frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "sombot" }), YT_ORIGIN), { once: true });
+    frame.src = embedUrl(song, location.origin);
+  }
+}
+
+// The other half of the exchange, on its own card under the letter.
+function showThread(label, letter) {
+  $("thread-meta").textContent = dated(label, letter);
+  $("thread-dear").textContent = letter.to ? `Dear ${letter.to},` : "";
+  $("thread-body").textContent = letter.text || "";
+  $("thread-sign").textContent = letter.from || "";
+  $("thread-signoff").hidden = !letter.from;
+  renderPhotos($("thread-photos"), letter);
+  $("thread").hidden = false;
+}
+
+function renderPhotos(box, letter) {
+  const photos = Array.isArray(letter.photos) ? letter.photos.filter(isSafeImage) : [];
   box.replaceChildren(...photos.map((src, i) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -76,15 +113,11 @@ function renderLetter(letter) {
     return btn;
   }));
   box.hidden = photos.length === 0;
+}
 
-  const song = letter.song && youtubeId(`https://youtu.be/${letter.song}`);
-  $("song").hidden = !song;
-  if (song) {
-    const frame = $("song-frame");
-    // Ask the player to report its state, so the music bar shows play/pause truthfully.
-    frame.addEventListener("load", () => frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "sombot" }), YT_ORIGIN), { once: true });
-    frame.src = embedUrl(song, location.origin);
-  }
+// If the browser held the song back, point at the player: only a tap on it is sure to work.
+function nudgeIfSilent() {
+  if (songId) setTimeout(() => { $("song-nudge").hidden = songPlayed; }, 4000);
 }
 
 function showPlaying(on) {
@@ -136,6 +169,8 @@ async function morphIntoLetter(letter) {
   sky.setFront(true);
   sky.setDensity(0.85);
   sky.rush(4.5);
+  nudgeIfSilent();
+  await afterOpening?.();
 }
 
 async function openEnvelope(letter) {
@@ -196,7 +231,19 @@ async function onUnlock(e, sealed) {
   env.classList.add("checking");
   hint.textContent = "Checking…";
   $("unlock-error").textContent = "";
-  const letter = await openLetter(sealed, answer);
+  let problem = "That's the right answer, but this reply link is damaged. Ask for it to be sent again.";
+  const original = sealed.data ? await openLetter(sealed, answer) : null; // no data: a reply whose letter was removed
+  let code = replyCode;
+  if (uploaded && usable(original?.reply)) { // where the reply is kept is written inside the letter
+    try {
+      code = await fetchReply(original.reply, params.get("l"));
+      if (code === null) problem = "That's the right answer, but the reply isn't there. It may have been removed.";
+    } catch {
+      problem = "That's the right answer, but the reply couldn't be fetched. Check the connection and tap the seal again.";
+    }
+  }
+  const reply = code === null ? null : await openReply(code, params.get("l"), answer);
+  const letter = isReply ? reply : original;
   btn.disabled = false;
   env.classList.remove("checking");
   hint.textContent = hintText;
@@ -204,12 +251,18 @@ async function onUnlock(e, sealed) {
     env.classList.remove("shake");
     void env.offsetWidth; // restart the animation on every wrong try
     env.classList.add("shake");
-    $("unlock-error").textContent = "That's not it. Try again.";
+    $("unlock-error").textContent = original
+      ? problem
+      : "That's not it. Try again.";
     $("answer").select();
     return;
   }
   $("answer").value = "";
   $("answer").blur();
+  if (isReply) afterOpening = () => original && showThread("Your letter", original);
+  else if (params.has("l")) {
+    afterOpening = () => offerReply({ id: params.get("l"), letter, answer, showThread: (r) => showThread("Your reply", r) });
+  }
   const opensAt = letter.openAt ? Date.parse(letter.openAt) : NaN;
   if (opensAt > Date.now()) startCountdown(letter, opensAt);
   else openEnvelope(letter);
@@ -224,6 +277,7 @@ async function begin(id) {
 }
 
 async function main() {
+  addEventListener("hashchange", () => location.reload()); // a reply link pasted over the open letter
   $("music").addEventListener("click", () => setMusic($("music").getAttribute("aria-pressed") !== "true"));
   // The YouTube player reports its state: 1 playing, 3 buffering, anything else stopped.
   addEventListener("message", (e) => {
@@ -231,8 +285,20 @@ async function main() {
     let data;
     try { data = JSON.parse(e.data); } catch { return; }
     const state = data?.info?.playerState;
+    if (state === 1) {
+      songPlayed = true;
+      $("song-nudge").hidden = true;
+      $("song").classList.remove("wanted");
+    }
     if (typeof state === "number") showPlaying(state === 1 || state === 3);
   });
+  $("song-nudge").addEventListener("click", () => {
+    $("song-nudge").hidden = true;
+    $("song").classList.add("wanted");
+    $("song").scrollIntoView({ block: "center" });
+    setMusic(true); // enough on some browsers; elsewhere the glowing player is one tap away
+  });
+  $("write-back").addEventListener("click", () => { $("song-nudge").hidden = true; }); // not over her writing
   $("lightbox").addEventListener("click", () => $("lightbox").close());
 
   let sealed;
@@ -251,6 +317,11 @@ async function main() {
   }
   $("eyebrow").textContent = theme.eyebrow;
   $("question").textContent = sealed.question;
+  if (isReply) {
+    $("eyebrow").textContent = "A reply to your letter";
+    $("headline").textContent = "You've got a letter back.";
+    $("unlock-hint").textContent = "The answer you locked your own letter with. Then tap the seal.";
+  }
   $("unlock").hidden = false;
   $("unlock").addEventListener("submit", (e) => onUnlock(e, sealed));
   setState("sealed");

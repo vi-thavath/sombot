@@ -11,5 +11,14 @@
  "ac_10_stamped_build.py": "0f7bc02b8dd747a178ba1c08bd306c0f6dc23c838018413fd40a42d8568e7aa1",
  "ac_11_photo_progress.py": "8462ce856136c5e2047cc7f37e43ecc6d0ffdeb8f27defdcb89f70b1cc2682b2",
  "ac_12_one_tap_send.py": "a5f1dbb0741674cfadea2b3191443486b7917f1410d132dc0b7e3ddbb8ac3212",
- "ac_13_no_lost_letters.py": "bcfc5c159b500147d22ccfbd3efd444be92ee59db3bb878d4eb9ce3c5370cdf0"
+ "ac_13_no_lost_letters.py": "bcfc5c159b500147d22ccfbd3efd444be92ee59db3bb878d4eb9ce3c5370cdf0",
+ "ac_14_reply_sealed.py": "17fbadfbeacebfac4371c96f80eb5b29aaa52a6364a2067da02b727fe2574ad4",
+ "ac_15_write_back.py": "6ab9f548073d98d5eeb9da3bab9f2d89806f1483a37c7505d832ae5e1478e0fc",
+ "ac_16_open_reply.py": "ffd81dc05bf3b621f0368ddf66bb0f16cff241bd51e8a22c9442d9a4aac459e5",
+ "ac_17_reply_edges.py": "415bc26d45f5970f36a49596d8097d0871dd7ae1f5433eda4ac529992c988cbe",
+ "ac_18_reply_photos.py": "97c7febc468f6b715192c96963cd51b3ca2f0d57201c99198097851be35c7417",
+ "ac_19_replies_key.py": "0b72fed1fdc548fe145a8bb394a6dec9bc92f982820e438d6b136d0f16a874ad",
+ "ac_20_song_nudge.py": "6f83ebeed1c6074c08670b157f8aa9a5e9e296dfce59f6958c464e39cb950b6c",
+ "ac_21_review_fixes.py": "57b354cc7a3341dcc0a19f3a88047c53a8034a284d21ca797d38bb595216e42b",
+ "ac_22_second_review.py": "554c457d27ea1673761b21093324cce8cc6b1c40dcec68d6bfcff4a5fa3df261"
 }

@@ -96,6 +96,29 @@
         <p id="gh-note" class="hint" role="status"></p>
       </details>
 
+      <details id="replies" class="advanced">
+        <summary>Replies with photos <span id="replies-state"></span></summary>
+        <p class="hint">Without this, a letter can be answered with words only. The key goes inside every letter you seal, so it must work on the replies repository and nothing else.</p>
+        <ol class="steps">
+          <li><a href="https://github.com/organizations/plan" target="_blank" rel="noopener">Create a free organization</a>. Any name; it keeps replies apart from your site.</li>
+          <li>In it, <a href="https://github.com/new" target="_blank" rel="noopener">create a repository</a> called <code>sombot-replies</code>: <b>Public</b>, with <b>Add a README</b> on.</li>
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
+          <li><b>Resource owner:</b> the organization.</li>
+          <li><b>Repository access:</b> Only select repositories → <code>sombot-replies</code>, and only that one.</li>
+          <li><b>Permissions → Repository → Contents:</b> Read and write. Nothing else.</li>
+          <li><b>Generate token</b>, copy it, and paste it below.</li>
+        </ol>
+        <label for="rk-token">Replies key</label>
+        <input id="rk-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+        <label for="rk-repo">Replies repository</label>
+        <input id="rk-repo" type="text" autocomplete="off" spellcheck="false" placeholder="your-organization/sombot-replies">
+        <div class="actions">
+          <button id="rk-save" class="btn quiet" type="button">Save replies key</button>
+          <button id="rk-forget" class="btn quiet" type="button">Forget key</button>
+        </div>
+        <p id="rk-note" class="hint" role="status"></p>
+      </details>
+
       <details class="advanced">
         <summary>Site address</summary>
         <label for="site">Where the site lives</label>

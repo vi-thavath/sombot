@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>A letter for you</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='19' rx='4' fill='%23123f30'/%3E%3Cpath d='M3 8l13 10L29 8' fill='none' stroke='%23ffffff' stroke-opacity='.35' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='5' fill='%23e2493b'/%3E%3C/svg%3E">
@@ -66,7 +66,57 @@
         <iframe id="song-frame" title="Our song" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </div>
     </article>
+
+    <!-- The other letter of the exchange: her reply under his letter, or his letter under her reply. -->
+    <article id="thread" class="letter thread" hidden>
+      <p id="thread-meta" class="meta"></p>
+      <h2 id="thread-dear" class="dear"></h2>
+      <p id="thread-body" class="body"></p>
+      <div id="thread-photos" class="photos" hidden></div>
+      <div id="thread-signoff" class="signoff" hidden>
+        <p class="with">With love,</p>
+        <p id="thread-sign" class="from"></p>
+      </div>
+    </article>
+
+    <section id="reply" class="reply" hidden>
+      <button id="write-back" class="btn" type="button">Write back</button>
+
+      <form id="reply-form" autocomplete="off" novalidate hidden>
+        <div class="letter">
+          <h2 id="reply-dear" class="dear"></h2>
+          <textarea id="reply-text" rows="8" aria-label="Your letter" placeholder="Write it the way you'd say it."></textarea>
+          <div class="signoff">
+            <label class="with" for="reply-from">With love,</label>
+            <input id="reply-from" class="from" type="text" maxlength="80" placeholder="Your name">
+          </div>
+        </div>
+        <div id="reply-photos" hidden>
+          <div id="reply-thumbs" class="thumbs"></div>
+          <label id="reply-add" class="btn quiet file-btn" for="reply-photo-input">Add photos</label>
+          <input id="reply-photo-input" type="file" accept="image/*" multiple class="visually-hidden">
+        </div>
+        <label for="reply-song">Song <small>YouTube link, optional</small></label>
+        <input id="reply-song" type="url" inputmode="url" placeholder="https://youtu.be/…">
+        <p id="reply-room" class="hint" role="status"></p>
+        <p id="reply-error" class="error" role="alert"></p>
+        <button id="reply-send" class="btn" type="submit">Seal &amp; send</button>
+        <button id="reply-copy" class="btn quiet" type="button">Copy link instead</button>
+        <p id="reply-status" class="hint" role="status"></p>
+        <p class="hint">You can write back once. It isn't saved until you send it, so keep this page open.</p>
+      </form>
+
+      <div id="reply-sent" hidden>
+        <p id="sent-note" class="hint" role="status"></p>
+        <input id="reply-link" type="text" readonly aria-label="Link to your reply">
+        <button id="sent-share" class="btn" type="button">Send the link</button>
+        <button id="sent-copy" class="btn quiet" type="button">Copy link</button>
+      </div>
+    </section>
   </main>
+
+  <!-- iPhones refuse sound until the player itself is tapped, and the player is at the letter's end. -->
+  <button id="song-nudge" class="song-nudge" type="button" hidden>Tap to play our song</button>
 
   <div id="music-bar" class="music-bar" hidden>
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0M21 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg>

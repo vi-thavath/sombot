@@ -24,6 +24,17 @@ date.
 - [x] Before the "don't open until" date the page shows a countdown instead of the letter.
 - [x] The site is live at a public github.io URL and a sample letter opens there.
 
+### Phase 2: write back (requested 2026-12-31, details in `REQUIREMENTS.md`)
+
+- [x] A reply link holds the whole reply as ciphertext only, and opens only with the same answer beside the same letter (`ac_14`).
+- [x] She can write back from the opened letter and send it through the share menu, once per letter; without a replies key nothing is uploaded (`ac_15`).
+- [x] The reply link opens her letter from the envelope with the original under it, and offers no further reply (`ac_16`).
+- [x] Empty, too long, unsent, no share menu, preview, and a link pasted over an open letter are all handled (`ac_17`).
+- [x] She can add photos: sealed on her phone, uploaded once to the replies repo, short link; a lost connection or dead key loses nothing (`ac_18`).
+- [x] She can add a YouTube song, which starts when her letter opens; a link that isn't YouTube is refused (`ac_15`, `ac_16`, `ac_17`).
+- [x] Where the browser holds the YouTube song back (iPhones), "Tap to play our song" appears and leads to the player (`ac_20`).
+- [x] The replies key is saved once, travels only sealed inside letters, and is refused if it can change the site (`ac_19`).
+
 ## External dependencies
 
 | What | Where | Verified? |

@@ -24,6 +24,20 @@ tap **Save key on this device**. From then on, **Seal the letter** also publishe
 **Live now** when her link works (about a minute). The key stays on that device; **Forget key**
 removes it, and you can revoke it on GitHub any time.
 
+## Letters back
+
+An opened letter has a **Write back** button: one reply per letter, locked with the same answer.
+The reply link opens her letter from the envelope with yours under it.
+
+- **Words and a song** work with no setup; the whole reply travels inside the link.
+- **Photos** need a replies key, saved once on the device you write from, under **Replies with
+  photos** on the writing page (the steps are there). It needs its own public repository,
+  `sombot-replies`, in a free GitHub organization (not under the site's own account: pages of one
+  account can read each other's saved data), and a fine-grained token with **Contents: Read and write** on that repository only.
+  A copy goes, locked, inside each letter sealed from then on, so she needs no key.
+- Whoever guesses a letter's answer also gets that key: they could add or delete files in
+  `sombot-replies`, but not change this site. Revoke the token on GitHub to stop it.
+
 ## Remove a letter
 
 On GitHub, open `site/letters/<id>.json` → **Delete file** → commit. Her link stops working

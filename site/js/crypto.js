@@ -11,16 +11,16 @@ export function normaliseAnswer(answer) {
 }
 
 // Chunked: spreading a multi-megabyte photo letter into one call overflows the stack.
-function toB64(bytes) {
+export function toB64(bytes) {
   let s = "";
   for (let i = 0; i < bytes.length; i += 0x8000) {
     s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   }
   return btoa(s);
 }
-const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+export const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
-async function deriveKey(answer, salt) {
+export async function deriveKey(answer, salt) {
   const base = await crypto.subtle.importKey(
     "raw", enc.encode(normaliseAnswer(answer)), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(

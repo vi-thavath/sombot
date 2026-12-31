@@ -5,10 +5,10 @@ import { THEME_IDS, loadTheme, applyTheme, iconSvg } from "./themes.js";
 import { startParticles } from "./particles.js";
 import { youtubeId, newLetterId } from "./util.js";
 import { loadSettings, saveSettings, forgetSettings, guessRepo, checkSettings, publishLetter, waitUntilLive } from "./publish.js";
+import { MAX_PHOTOS, shrink, drawThumbs as drawPhotoThumbs } from "./photos.js";
+import { loadReplyKey, saveReplyKey, forgetReplyKey, checkReplyKey, usable } from "./replystore.js";
 
 const $ = (id) => document.getElementById(id);
-const MAX_PHOTOS = 6;
-const PHOTO_EDGE = 1280;
 const themes = {};
 let current, sky;
 let photos = [];
@@ -45,32 +45,8 @@ function buildPicker() {
 }
 
 // ---------- Photos ----------
-async function shrink(file) {
-  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, PHOTO_EDGE / Math.max(bmp.width, bmp.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bmp.width * scale);
-  canvas.height = Math.round(bmp.height * scale);
-  canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  bmp.close();
-  return canvas.toDataURL("image/jpeg", 0.82);
-}
-
 function drawThumbs() {
-  $("thumbs").replaceChildren(...photos.map((src, i) => {
-    const wrap = document.createElement("div");
-    wrap.className = "thumb";
-    const img = document.createElement("img");
-    img.src = src;
-    img.alt = `Photo ${i + 1}`;
-    const del = document.createElement("button");
-    del.type = "button";
-    del.textContent = "×";
-    del.setAttribute("aria-label", `Remove photo ${i + 1}`);
-    del.addEventListener("click", () => { photos.splice(i, 1); drawThumbs(); });
-    wrap.append(img, del);
-    return wrap;
-  }));
+  drawPhotoThumbs($("thumbs"), photos, (i) => { photos.splice(i, 1); drawThumbs(); });
   document.querySelector(".file-btn").hidden = photos.length >= MAX_PHOTOS;
 }
 
@@ -146,6 +122,7 @@ async function onSeal(e) {
   btn.disabled = true;
   btn.textContent = "Sealing…";
   const openAt = $("open-at").value ? new Date($("open-at").value).toISOString() : null;
+  const replyKey = loadReplyKey();
   const letter = {
     v: 1,
     to: $("to").value.trim(),
@@ -155,6 +132,7 @@ async function onSeal(e) {
     song: youtubeId($("song").value) || null,
     openAt,
     writtenAt: new Date().toISOString(),
+    reply: usable(replyKey) ? replyKey : null, // lets the reader upload a reply with photos
   };
   sealed = await sealLetter(letter, $("question").value.trim(), $("answer").value, current.id);
   letterId = newLetterId();
@@ -211,6 +189,29 @@ function showSendingState() {
   $("gh-token").placeholder = s.token ? "Saved on this device" : "github_pat_…";
   $("gh-repo").value = s.repo || guessRepo();
   $("gh-forget").hidden = !s.token;
+
+  const r = loadReplyKey();
+  $("replies-state").textContent = r.token ? "· on" : "";
+  $("rk-token").value = "";
+  $("rk-token").placeholder = r.token ? "Saved on this device" : "github_pat_…";
+  $("rk-repo").value = r.repo || "";
+  $("rk-forget").hidden = !r.token;
+}
+
+async function saveRepliesKey() {
+  const key = { token: $("rk-token").value.trim() || loadReplyKey().token, repo: $("rk-repo").value.trim() };
+  $("rk-note").textContent = "Checking the key with GitHub…";
+  try {
+    if (key.token && key.token === loadSettings().token) throw new Error("That's the key for your site. Replies need their own key.");
+    await checkReplyKey(key, [...new Set([loadSettings().repo, guessRepo()].filter(Boolean))]);
+  } catch (err) {
+    $("rk-note").textContent = err instanceof TypeError ? "Couldn't reach GitHub. Check the connection and try again." : err.message;
+    return;
+  }
+  $("rk-note").textContent = saveReplyKey(key)
+    ? "Saved. Letters you seal from now on can be answered with photos."
+    : "This browser won't keep the key (a private window?). Use a normal window.";
+  showSendingState();
 }
 
 async function saveKey() {
@@ -291,6 +292,12 @@ async function main() {
   $("gh-forget").addEventListener("click", () => {
     forgetSettings();
     $("gh-note").textContent = "Key removed from this device.";
+    showSendingState();
+  });
+  $("rk-save").addEventListener("click", saveRepliesKey);
+  $("rk-forget").addEventListener("click", () => {
+    forgetReplyKey();
+    $("rk-note").textContent = "Key removed from this device. Letters already sent keep theirs.";
     showSendingState();
   });
   $("download").addEventListener("click", download);

@@ -62,3 +62,72 @@ No criterion. Open bugs: 1 MEDIUM, 2 LOW, none HIGH or CRITICAL (`BUGS.md`).
 BUG-01, BUG-02 and BUG-03 are fixed in `site/js/write.js`. New check `tests/ac_13_no_lost_letters.py`: exit 1
 before the fix, 0 after. `ac_12` gained one line, approved by the owner. No CRITICAL, HIGH, MEDIUM or LOW bug is open.
 Security: the change adds no network call, no HTML sink and no new stored data.
+
+# Phase 2 Review: write back
+Date: 2026-12-31. Scope: the uncommitted diff on `main` at 362ee15. Commands and exit codes: `TEST_RESULTS.md`.
+
+## What Passed
+- AC-01 to AC-13: exit 0. AC-14 to AC-19: exit 0.
+- 9 of 10 deliberate breakages caught.
+- Hostile uploaded file (script tags, or 20 MB of "A"): the letter still opens and can be answered; the reply link says
+  "damaged". HTML, a `javascript:` photo and a crafted song id in a correctly sealed reply caused no script or page error.
+
+## What Failed / Missing
+- FR-08 is not met in every case: BUG-04 (MEDIUM). AC-19 does not cover it.
+- AC-20: exits 0, 1, 1, 0 in four runs. Known flaky test, page fine; the corrected version needs the owner's approval.
+- The push will be refused as it stands: BUG-06.
+- Also open: BUG-05 (MEDIUM), BUG-07 to 09 (LOW).
+
+## Security (pre-push)
+betterleaks: working tree rc=1, 1 finding, false positive (BUG-06); origin/main..HEAD rc=0 with nothing in range.
+vibe-security: SKILL.md and secrets-and-env read, other references NOT READ; finding: BUG-04 (Medium).
+security-audit: guidance mode, SKILL.md read (first part), companion files NOT READ; candidates judged: 4; confirmed: 1 (BUG-04).
+- Needs validation, possibly HIGH: the accepted risk says a guessed answer reaches the replies repo, "not the site". That
+  may not hold. The replies key could push a `gh-pages` branch, and GitHub's docs say such a push can publish a site
+  automatically (said there of repos whose site was deleted; not tried here). That page would be on `vi-thavath.github.io`, the same browser
+  storage as the writing page. Tried locally: a page at `/sombot-replies/` read the saved site key left by `/sombot/`.
+  The attacker must also get him to open that page. Safest: keep `sombot-replies` under a different GitHub account.
+- Attacker-made links: a made-up letter id with `#r=` shows a generic question, but the typed answer is sent nowhere (code read).
+
+## Observations
+- ac_18 misses the case where two phones have the form open (the code handles it; tried).
+- `#reply-photos` gets a `busy` class while sending, but no CSS rule uses it, so the photo x buttons still work then.
+- `SPRINT_STATUS.md` still says "Nothing in site/ changed yet". Not edited by this review.
+- The code is small and follows the brief; nothing unrequested found.
+
+## Next Sprint Scope
+1. Fix BUG-04 and BUG-05; add checks for both. 2. Settle BUG-06. 3. Approve the corrected ac_20.
+4. Decide where the replies repo lives before a real replies key is saved. 5. BUG-07 to 09 and the ac_18 gap if wanted.
+
+Verdict: INCOMPLETE
+
+# Phase 2 Review, second round
+Date: 2026-12-31. Scope: the uncommitted diff on `main` at 362ee15 after the fixes. Commands and exit codes: `TEST_RESULTS.md`.
+
+## What Passed
+- AC-01 to AC-21: exit 0 each. Unit tests: 4 of 4. AC-08 checks the live site, which does not have phase 2 yet.
+- BUG-04, 05, 07, 09, 10: fixes hold in ordinary use. BUG-08: holds where the browser has `AbortSignal.timeout` (see BUG-11).
+- 4 of 4 deliberate breakages caught, including the "two phones" one that ac_18 missed last time (now in ac_21).
+- New odd replies (mixed photo list, a number as text, an object as name, a list as song) open without a page error.
+- All 21 locked test fingerprints match the files (line endings normalised, as `gate.py` does).
+
+## What Failed / Missing
+No requirement fails in a current browser. New: BUG-11 (MEDIUM), BUG-12 and BUG-13 (LOW). None HIGH or CRITICAL is open.
+BUG-11 is worth fixing before the push: it is a small change, and it hides the main feature completely on an older iPhone.
+
+## Security (pre-push)
+betterleaks: working tree rc=0; all files committed to a scratch repo rc=0, so BUG-06 is settled. origin/main..HEAD rc=0 but
+0 bytes scanned: nothing is committed yet, so the hook's scan at push time is the real one.
+vibe-security: SKILL.md and secrets-and-env read, the others not (deployment: NOT READ); finding: BUG-13 (Low).
+security-audit: guidance mode, SKILL.md (first part) and CLIENT-SIDE.md read; candidates judged: 3; confirmed: 1 (BUG-13).
+- Not a finding: a rate-limited, failing or unknown site check now refuses the key (ac_21).
+- Not a finding: no HTML sink in `site/` (grep for innerHTML, insertAdjacent, document.write, eval, new Function: none).
+- Accepted by the owner: whoever guesses an answer gets the replies key. With the repo in an organization, a page published from it has another
+  address than the site, so it cannot read the site key. Reasoned from browser rules, not tried on GitHub.
+
+## Observations
+- `DECISIONS.md` records the owner's approval of ac_14 to ac_20, but no row for ac_21, which is locked in `approved.json`.
+- `SPRINT_STATUS.md` still lists BUG-06 and BUG-10 as waiting; the phase 2 boxes in `GOAL.md` are unticked. Not edited here.
+- The memory hook in REVIEWER.md (global files) was not run: outside this review's brief.
+
+Verdict: COMPLETE

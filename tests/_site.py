@@ -57,6 +57,10 @@ class _Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+class _Server(ThreadingHTTPServer):
+    request_queue_size = 128  # the default 5 refuses script files when several tests run at once
+
+
 @contextmanager
 def served_site(letters=None, stamp=None):
     """Copy site/ to a temp dir, add {id: sealed} letters, serve it. Yields the base URL."""
@@ -71,7 +75,7 @@ def served_site(letters=None, stamp=None):
             assert stamp_version.stamp(www, stamp) > 0, "stamp_version matched nothing"
         for lid, sealed in (letters or {}).items():
             (www / "letters" / f"{lid}.json").write_text(json.dumps(sealed), encoding="utf-8")
-        server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=str(www)))
+        server = _Server(("127.0.0.1", 0), functools.partial(_Quiet, directory=str(www)))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             yield f"http://127.0.0.1:{server.server_address[1]}/"

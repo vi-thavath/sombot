@@ -1,0 +1,2 @@
+# False positive: the SHA-256 fingerprint of tests/ac_19_replies_key.py, not a key (owner OK 2026-12-31).
+tests/approved.json:generic-api-key:20

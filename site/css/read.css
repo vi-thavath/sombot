@@ -68,6 +68,30 @@ body:is([data-state="reading"], [data-state="morphing"]) main { padding: 24px 12
 .letter.entering > * { animation: line-in .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 80ms + 40ms); }
 @keyframes line-in { from { opacity: 0; transform: translateY(14px); } }
 
+/* The thread: the other letter on its own card, and the form for writing back. */
+.letter.thread { margin-top: 16px; }
+.reply { max-width: 620px; margin: 16px auto 0; }
+.reply .btn { width: 100%; margin-top: 12px; }
+#reply-photos { margin-top: 12px; }
+#reply-photos.busy { opacity: .5; pointer-events: none; }
+.reply form > label { margin-top: 18px; }
+.reply label small { font-weight: 400; color: var(--soft); margin-left: 4px; }
+.reply .hint { text-align: center; }
+.reply .error:empty, .reply .hint:empty { display: none; }
+.reply .letter .dear { margin-top: 0; }
+.reply textarea, .reply .letter input {
+  display: block;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.reply textarea { min-height: 220px; font-size: 19px; line-height: 1.6; resize: vertical; }
+.reply .letter :is(textarea, input)::placeholder { color: var(--ink-muted); }
+.reply .signoff .with { margin: 0; font-weight: 400; }
+.reply .letter input.from { min-height: 44px; margin-top: 2px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+
 .music-bar {
   position: fixed;
   left: 12px; right: 12px;
@@ -98,6 +122,26 @@ body:is([data-state="reading"], [data-state="morphing"]) main { padding: 24px 12
   cursor: pointer;
 }
 .music-btn[aria-pressed="true"] .i-play, .music-btn[aria-pressed="false"] .i-pause { display: none; }
+
+.song-nudge {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 72px);
+  z-index: 6;
+  transform: translateX(-50%);
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 16px var(--font);
+  white-space: nowrap;
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent), 0 10px 24px rgba(0, 0, 0, .35);
+  cursor: pointer;
+  animation: glow 1.6s ease-in-out infinite;
+}
+.song.wanted iframe { box-shadow: 0 0 0 4px var(--accent); }
 
 /* The effect is in front of the envelope and the letter (below the music bar). */
 #sky.front { z-index: 4; }

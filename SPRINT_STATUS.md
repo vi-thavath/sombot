@@ -56,3 +56,14 @@ Tests: node unit (4) + tests/ac_01..ac_13 (Playwright on installed Edge). All ex
 
 ## Key Decisions Made
 Full log with reasons: DECISIONS.md. Security notes per push: REVIEW.md.
+
+---
+
+## /team run: phase 2, one-off reply (started 2026-12-31)
+Brief: she can answer a letter once, like a real letter; he reads it, done. Keep it easy.
+- Proposed: reply travels as ciphertext in the link itself (`#...`), locked with the same answer; no key or account for her.
+- Step 1 done 2026-12-31: REQUIREMENTS.md, GOAL.md phase 2, tests ac_14 to ac_19 written (all exit 1 on current code, exit 0 on a throwaway reference, 14/14 breakages caught); photo replies added on the owner's request.
+- Steps 2 and 3 done 2026-12-31: tests approved and locked, phase 2 built into site/ (uncommitted), ac_20 corrected with the owner's OK.
+- Steps 4 and 5 done: two reviews, last verdict COMPLETE; BUG-04 to BUG-13 fixed (ac_19, ac_21, ac_22). BUG-11 to 13 were fixed after the last review and are covered by ac_22 only.
+- Step 6: owner approved the push to main 2026-12-31.
+- Owner to do: create the public sombot-replies repo and its key; after the push, save the key on write.html and try one real reply between two phones.
